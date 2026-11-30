@@ -11,5 +11,3 @@ dependencies:
   - shapely
   - scipy
   - pytest
-  - time
-  - argparse
