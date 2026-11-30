@@ -26,11 +26,12 @@ GROUPS = {
     "wind":   {"key": "spd", "vars": ["spd", "dir", "gust"]},
 }
 
+# picked bounds based on prior knowledge of Seattle meteorology
 QC_BOUNDS = {
-    "t2m":  (-20.0, 115.0),
+    "t2m":  (0.0, 110.0),
     "rh":   (1.0, 100.0),
-    "spd":  (0.0, 150.0),
-    "gust": (0.0, 150.0),
+    "spd":  (0.0, 60.0),
+    "gust": (0.0, 70.0),
     "dir":  (0.0, 360.0),
     "pcp6": (0.0, np.inf),
 }
