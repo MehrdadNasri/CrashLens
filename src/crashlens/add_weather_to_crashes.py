@@ -9,6 +9,8 @@ attach nearest-station, nearest-hour weather observations to Seattle crashes.
 we pick the closest station for which valid values exist, not interpolating any weather values.
 
 you must supply a weather dataset with columns matching the names in 'WX_VARS'.
+
+AI search provided examples of efficent/optimized code for indexing through the large datasets.
 """
 
 
@@ -36,7 +38,7 @@ QC_BOUNDS = {
     "pcp6": (0.0, np.inf),
 }
 
-
+# read from the user's crash dataset, or from the dataset in our repo (it is currently zipped)
 def load_crashes(path):
     """read crash data csv and add an id"""
     df = pd.read_csv(path, low_memory=False)
@@ -44,6 +46,7 @@ def load_crashes(path):
     return df
 
 
+# times in the original crash dataset come in either pdt or pst depending on the time of year
 def crash_times_to_utc(df):
     """
     convert from pdt/pst to utc, then find the nearest hour for looking in the weather dataset.
@@ -63,6 +66,8 @@ def crash_times_to_utc(df):
     return df
 
 
+# read from the user's weather dataset, which must be in a format of WX_VARS.
+# not posting our weather dataset into the repo for now
 def load_weather(path):
     """read the columns in WX_VARS from the weather dataset"""
 
@@ -99,7 +104,7 @@ def station_table(wx):
     )
     return st.reset_index()
 
-
+# need to see how far away from the crash site is the station from which we are pulling data
 def to_km(lat, lon):
     """find km values for lat/lons"""
     
@@ -125,6 +130,7 @@ def nearest_station_ranks(crash_lat, crash_lon, stations, k=K_NEIGHBORS):
         d, i = d[:, None], i[:, None]
     idx[ok], dist[ok] = i, d
     return idx, dist
+
 
 def build_lookup(wx, stations, t0):
     """
@@ -193,7 +199,7 @@ def fill_from_ranked_stations(crashes, wx, stations, lookup, ranks, t0, group):
 
 def attach_pcp6(crashes, wx, stations):
     """
-    get pcp6 from the nearest station that reports it; usually from KBFI, which isn't particularly close
+    get pcp6 from the nearest station that reports it; usually from KBFI (boeing field), which isn't particularly close
     """
     pst = stations[stations["has_pcp6"]].reset_index(drop=True)
     idx, dist = nearest_station_ranks(crashes["y"], crashes["x"], pst, k=None)
