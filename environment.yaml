@@ -11,3 +11,8 @@ dependencies:
   - shapely
   - scipy
   - pytest
+  - folium
+  - streamlit
+  - pip
+  - pip:
+      - streamlit-folium
