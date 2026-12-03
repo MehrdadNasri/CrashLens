@@ -1,6 +1,9 @@
 import os
 import folium
+import pandas as pd
+from folium import MacroElement
 from folium.plugins import HeatMap
+from folium.template import Template
 
 SEATTLE_CENTER = (47.619, -122.331)
 
@@ -48,8 +51,135 @@ def add_collision_heatmap(m, df, radius=12, blur=16):
     layer.add_to(m)
     return layer
 
-def create_collision_map(df):
-    """Create an interactive map of historical collisions"""
+def create_collision_map(df, detail_zoom=16):
+    """Create an interactive map of crashes"""
     m = create_base_map()
-    add_collision_heatmap(m, df)
+    heatmap = add_collision_heatmap(m, df)
+    add_collision_details(m, df, heatmap, detail_zoom=detail_zoom)
     return m
+
+def add_collision_details(m, df, heatmap, detail_zoom=16):
+    """Display clickable crash locations at high zoom levels"""
+
+    columns = ["INCKEY","crash_date", "INJURIES"]
+    records = df[["latitude", "longitude"] + columns].copy()
+    records["crash_date"] = pd.to_datetime(records["crash_date"]).dt.strftime("%Y-%m-%d")
+    records["record"] = list(records[columns].astype("string").fillna("Unknown").itertuples(index=False, name=None))
+    locations = records.groupby(["latitude", "longitude"], sort=False)["record"].agg(list).reset_index()
+
+    layer = MacroElement()
+
+    layer.locations = locations.values.tolist()
+    layer.heatmap = heatmap
+    layer.detail_zoom = detail_zoom
+
+    layer._template = Template("""
+    {% macro script(this, kwargs) %}
+
+    (function () {
+
+        const map = {{ this._parent.get_name() }};
+        const heatmap = {{ this.heatmap.get_name() }};
+        const locations = {{ this.locations | tojson }};
+        const detailZoom = {{ this.detail_zoom }};
+
+        const points = L.layerGroup();
+        const renderer = L.canvas();
+        const visible = new Map();
+
+        function updateLayers() {
+
+            if (map.getZoom() < detailZoom) {
+
+                points.clearLayers();
+                visible.clear();
+
+                map.removeLayer(points);
+
+                if (!map.hasLayer(heatmap)) {
+                    heatmap.addTo(map);
+                }
+
+                return;
+            }
+
+            map.removeLayer(heatmap);
+
+            if (!map.hasLayer(points)) {
+                points.addTo(map);
+            }
+
+            const bounds = map.getBounds();
+
+            // Remove points outside the viewport.
+            visible.forEach((marker, index) => {
+                if (!bounds.contains(marker.getLatLng())) {
+                    points.removeLayer(marker);
+                    visible.delete(index);
+                }
+            });
+
+            // Add newly visible collision locations.
+            locations.forEach(([lat, lon, records], index) => {
+
+                if (!bounds.contains([lat, lon])) return;
+                if (visible.has(index)) return;
+
+                const marker = L.circleMarker([lat, lon], {
+                    renderer: renderer,
+                    radius: 5,
+                    color: "#ffffff",
+                    weight: 1.5,
+                    fillColor: "#cc204c",
+                    fillOpacity: 0.9
+                });
+
+                marker.bindPopup(function () {
+
+                    const content = document.createElement("div");
+
+                    const heading = document.createElement("strong");
+                    heading.textContent =
+                        records.length + " recorded collision(s)";
+
+                    content.appendChild(heading);
+
+                    const list = document.createElement("ul");
+
+                    records.forEach(([id, date, injuries]) => {
+                        const item = document.createElement("li");
+
+                        item.textContent =
+                            date + " | Injuries: " + injuries
+                            + " | ID: " + id;
+
+                        list.appendChild(item);
+                    });
+
+                    content.appendChild(list);
+
+                    return content;
+
+                }, {
+                    maxWidth: 350,
+                    maxHeight: 240
+                });
+
+                marker.addTo(points);
+                visible.set(index, marker);
+
+            });
+        }
+
+        map.on("moveend", updateLayers);
+
+        updateLayers();
+
+    })();
+
+    {% endmacro %}
+    """)
+
+    layer.add_to(m)
+
+    return layer
