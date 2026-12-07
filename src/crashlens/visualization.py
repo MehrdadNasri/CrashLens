@@ -1,9 +1,11 @@
 import os
 import folium
 import pandas as pd
+from pathlib import Path
 from folium import MacroElement
 from folium.plugins import HeatMap
 from folium.template import Template
+from crashlens.crash_popups import prepare_popup_data
 
 SEATTLE_CENTER = (47.619, -122.331)
 
@@ -61,15 +63,9 @@ def create_collision_map(df, detail_zoom=16):
 def add_collision_details(m, df, heatmap, detail_zoom=16):
     """Display clickable crash locations at high zoom levels"""
 
-    columns = ["INCKEY","crash_date", "INJURIES"]
-    records = df[["latitude", "longitude"] + columns].copy()
-    records["crash_date"] = pd.to_datetime(records["crash_date"]).dt.strftime("%Y-%m-%d")
-    records["record"] = list(records[columns].astype("string").fillna("Unknown").itertuples(index=False, name=None))
-    locations = records.groupby(["latitude", "longitude"], sort=False)["record"].agg(list).reset_index()
-
     layer = MacroElement()
 
-    layer.locations = locations.values.tolist()
+    layer.popup_data = prepare_popup_data(df)
     layer.heatmap = heatmap
     layer.detail_zoom = detail_zoom
 
@@ -80,9 +76,10 @@ def add_collision_details(m, df, heatmap, detail_zoom=16):
 
         const map = {{ this._parent.get_name() }};
         const heatmap = {{ this.heatmap.get_name() }};
-        const locations = {{ this.locations | tojson }};
+        const data = {{ this.popup_data | tojson }};
+        const locations = data.locations;
+        const labels = data.labels;     
         const detailZoom = {{ this.detail_zoom }};
-
         const points = L.layerGroup();
         const renderer = L.canvas();
         const visible = new Map();
@@ -146,12 +143,12 @@ def add_collision_details(m, df, heatmap, detail_zoom=16):
 
                     const list = document.createElement("ul");
 
-                    records.forEach(([id, date, injuries]) => {
+                    records.forEach(record => {
                         const item = document.createElement("li");
 
-                        item.textContent =
-                            date + " | Injuries: " + injuries
-                            + " | ID: " + id;
+                        item.textContent = record.map(
+                            (value, i) => labels[i] + ": " + value
+                        ).join(" | ");
 
                         list.appendChild(item);
                     });
