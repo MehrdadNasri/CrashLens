@@ -11,3 +11,4 @@ dependencies:
   - shapely
   - scipy
   - streamlit
+  - pytest

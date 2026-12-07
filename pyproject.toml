@@ -17,6 +17,11 @@ readme = "README.md"
 dependencies = [
     "numpy>=1.25",
     "pandas>=2.1",
+    "pytest",
+    "scipy",
+    "shapely",
+    "geopandas",
+    "matplotlib"
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
