@@ -80,7 +80,7 @@ def _km(lat, lon):
 def read_weather(*paths):
     """read downloaded weather from the given files (default: baseline (in ~/Data), and local (if we've downloaded new weather data)); later files win."""
     paths = paths or (BASELINE_PATH, LOCAL_PATH)
-    frames = [pd.read_csv(p, dtype={"INCKEY": "Int64", "INCDTTM": "string", "wx_source": "string"})
+    frames = [pd.read_csv(p, dtype={"INCKEY": "Int64", "INCDTTM": "string", "wx_source": "string", "wx_time_utc": "string"})
               for p in paths if Path(p).exists()]
     if not frames:
         return pd.DataFrame(columns=FILE_COLUMNS).astype({"INCKEY": "Int64"})
@@ -253,7 +253,7 @@ def update_weather(crashes, target=None, baseline=None,
                 new.append(_rows(todo.loc[miss], t.loc[miss], "missing"))
 
             n_groups += 1
-            if n_groups % 25 == 0:
+            if n_groups % 5 == 0:
                 save()
     except DailyLimitError:
         stopped = "Open-Meteo daily limit"
