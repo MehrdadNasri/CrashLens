@@ -1,5 +1,6 @@
 import pandas as pd
 from pyproj import Transformer
+from crashlens import weather
 
 # The City's online crash data download.
 SEATTLE_COLLISIONS_URL = (
@@ -64,7 +65,23 @@ def clean_collisions(raw):
     return df.drop(columns=["x", "y"]).reset_index(drop=True)
 
 
-def load_collisions(path=SEATTLE_COLLISIONS_URL):
-    """Read the City CSV and return the cleaned crash data."""
+def load_collisions(path=SEATTLE_COLLISIONS_URL, add_weather=True,
+                    update_weather=True,
+                    max_weather_requests=weather.DEFAULT_MAX_REQUESTS):
+    """
+    Read the City CSV and return the cleaned crash data.
+    
+    Added bools add_weather and update_weather, to check for weather data for new crashes,
+    and then merge with the cleaned data. !NS
+    """
     raw = pd.read_csv(path, dtype="string")
-    return clean_collisions(raw)
+    crashes = clean_collisions(raw)
+
+    if not add_weather:
+        return crashes
+
+    if update_weather:
+        stored = weather.update_weather(crashes, max_requests=max_weather_requests)
+    else:
+        stored = None
+    return weather.add_weather(crashes, stored)
