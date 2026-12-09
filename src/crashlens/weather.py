@@ -3,7 +3,7 @@
 Switched to downloading weather from open-meteo, rather than a credentialed SQL database
 
 -if no weather data in Data/Seattle_City_Crash_Data:
-    - run python src/crashlens/weather.py --crashes *crash csv*
+    - run python -m src/crashlens/weather.py --crashes *crash csv*
 -otherwise, data.py will check if new crashes have been added/updated, and downloads more
 weather data if needed.
 
@@ -271,7 +271,7 @@ def update_weather(crashes, target=None, baseline=None,
     if stopped:
         left = sum(len(v) for v in groups.values())
         warnings.warn(f"weather update stopped ({stopped}); {left:,} crashes still have "
-                      "no weather. run `python src/crashlens/weather.py` again.",
+                      "no weather. run `python -m src/crashlens/weather.py` again.",
                       stacklevel=2)
     frames = [f for f in [stored, *new] if len(f)]
     return pd.concat(frames, ignore_index=True).drop_duplicates("INCKEY", keep="last")
