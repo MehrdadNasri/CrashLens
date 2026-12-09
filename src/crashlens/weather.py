@@ -3,7 +3,7 @@
 Switched to downloading weather from open-meteo, rather than a credentialed SQL database
 
 -if no weather data in Data/Seattle_City_Crash_Data:
-    - run python -m src/crashlens/weather.py --crashes *crash csv*
+    - run python -m crashlens.weather --crashes *crash csv*
 -otherwise, data.py will check if new crashes have been added/updated, and downloads more
 weather data if needed.
 
@@ -271,7 +271,7 @@ def update_weather(crashes, target=None, baseline=None,
     if stopped:
         left = sum(len(v) for v in groups.values())
         warnings.warn(f"weather update stopped ({stopped}); {left:,} crashes still have "
-                      "no weather. run `python -m src/crashlens/weather.py` again.",
+                      "no weather. run `python -m crashlens.weather` again.",
                       stacklevel=2)
     frames = [f for f in [stored, *new] if len(f)]
     return pd.concat(frames, ignore_index=True).drop_duplicates("INCKEY", keep="last")
@@ -296,14 +296,14 @@ if __name__ == "__main__":
     first build will exceed the daily open-meteo limit, but will save downloaded data -- run it again the next day to complete.
     """
     import argparse
-    from crashlens.data import SEATTLE_COLLISIONS_URL, load_collisions
+    from crashlens.data import RAW_COLLISIONS_PATH, clean_collisions, read_raw_collisions
 
     ap = argparse.ArgumentParser(description=f"Build {BASELINE_PATH.name}")
-    ap.add_argument("--crashes", default=SEATTLE_COLLISIONS_URL,
-                    help="raw City crash CSV (path or URL)")
+    ap.add_argument("--crashes", default=RAW_COLLISIONS_PATH,
+                    help="raw City crash CSV or zip (path or URL)")
     args = ap.parse_args()
 
-    crashes = load_collisions(args.crashes, add_weather=False)
+    crashes = clean_collisions(read_raw_collisions(args.crashes))
     stored = update_weather(crashes, target=BASELINE_PATH, baseline=BASELINE_PATH,
                             max_requests=None, verbose=True)
     print(add_weather(crashes, stored)["wx_source"].value_counts(dropna=False))
