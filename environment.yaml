@@ -13,7 +13,7 @@ dependencies:
   - pytest
   - folium
   - streamlit
+  - requests
   - pip
   - pip:
       - streamlit-folium
-  -requests
