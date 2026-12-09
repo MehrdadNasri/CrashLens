@@ -127,7 +127,13 @@ def fetch_open_meteo(model, lat, lon, start, end):
               "models": model, "timezone": "GMT", "temperature_unit": "fahrenheit",
               "wind_speed_unit": "kn", "precipitation_unit": "inch"}
     for attempt in range(3):
-        r = requests.get(MODELS[model][0], params=params, timeout=60)
+        try:
+            r = requests.get(MODELS[model][0], params=params, timeout=120)
+        except requests.RequestException:   # timeout, dropped connection, ...
+            if attempt == 2:
+                raise
+            time.sleep(30 * (attempt + 1))
+            continue
         if r.status_code == 200:
             break
         if r.status_code == 429 and "daily" in r.text.lower():
