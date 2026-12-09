@@ -53,19 +53,22 @@ def add_collision_heatmap(m, df, radius=12, blur=16):
     layer.add_to(m)
     return layer
 
-def create_collision_map(df, detail_zoom=16):
+def create_collision_map(df, detail_zoom=16, popup_data=None):
     """Create an interactive map of crashes"""
     m = create_base_map()
     heatmap = add_collision_heatmap(m, df)
-    add_collision_details(m, df, heatmap, detail_zoom=detail_zoom)
+    add_collision_details(m, df, heatmap, detail_zoom=detail_zoom,popup_data=popup_data)
     return m
 
-def add_collision_details(m, df, heatmap, detail_zoom=16):
+def add_collision_details(m, df, heatmap, detail_zoom=16,popup_data=None):
     """Display clickable crash locations at high zoom levels"""
 
     layer = MacroElement()
 
-    layer.popup_data = prepare_popup_data(df)
+    if popup_data is None:
+        popup_data = prepare_popup_data(df)
+
+    layer.popup_data = popup_data
     layer.heatmap = heatmap
     layer.detail_zoom = detail_zoom
 
