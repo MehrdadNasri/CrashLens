@@ -2,4 +2,4 @@ streamlit
 pandas
 numpy
 os
-streamlit-folium
+streamlit_folium
