@@ -27,8 +27,6 @@ dependencies = [
     "streamlit",
     "streamlit-folium",
     "requests",
-    "warnings",
-    "itertools",
     "pyarrow"
 ]
 classifiers = [

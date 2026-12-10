@@ -16,8 +16,6 @@ dependencies:
   - folium
   - streamlit
   - requests
-  - warnings
-  - itertools
   - pip
   - pip:
       - streamlit-folium
