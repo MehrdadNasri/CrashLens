@@ -1,12 +1,12 @@
 import pandas as pd
-import pytest
 
-from crashlens.data import load_collisions, clean_collisions
+from crashlens.data import clean_collisions
+
 
 def test_smoke_data():
     """
         author: Mehrdad
-        reviewer: 
+        reviewer: Miguel
         category: smoke test
         justification: Making sure the data is cleaned without errors"""
     raw = pd.DataFrame({
@@ -30,7 +30,7 @@ def test_smoke_data():
 def test_one_shot_data():
     """
         author: Mehrdad
-        reviewer: 
+        reviewer: Miguel
         category: one-shot test
         justification: Making sure the date is parsed correctly and the number of rows is correct"""
     
@@ -56,7 +56,7 @@ def test_one_shot_data():
 def test_edge_case_data():
     """
         author: Mehrdad
-        reviewer: 
+        reviewer: Miguel
         category: edge case test
         justification: Making sure the cleaning drops the rows with a missing y coordinate and keeps the other rows"""
     raw = pd.DataFrame({
@@ -80,7 +80,7 @@ def test_edge_case_data():
 def test_pattern_data():
     """
     author: Mehrdad
-    reviewer: 
+    reviewer: Miguel
     category: pattern test
     justification: Test that the dates one week apart return the same crash_day across two different years."""
     raw = pd.DataFrame({
