@@ -11,3 +11,10 @@ dependencies:
   - shapely
   - scipy
   - pytest
+  - pyarrow
+  - folium
+  - streamlit
+  - requests
+  - pip
+  - pip:
+      - streamlit-folium

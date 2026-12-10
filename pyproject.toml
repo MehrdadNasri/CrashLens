@@ -21,7 +21,13 @@ dependencies = [
     "scipy",
     "shapely",
     "geopandas",
-    "matplotlib"
+    "matplotlib",
+    "pyproj",
+    "folium",
+    "streamlit",
+    "streamlit-folium",
+    "pyarrow",
+    "requests"
 ]
 classifiers = [
     "Programming Language :: Python :: 3",

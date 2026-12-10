@@ -1,10 +1,12 @@
 import pandas as pd
+from pathlib import Path
 from pyproj import Transformer
+from crashlens import weather
 
-# The City's online crash data download.
-SEATTLE_COLLISIONS_URL = (
-    "https://data-seattlecitygis.opendata.arcgis.com/api/download/v1/items/5b98ff2b96b34af5b1e774cd9ec1f202/csv?layers=0"
-)
+SEATTLE_COLLISIONS_URL = "https://data-seattlecitygis.opendata.arcgis.com/api/download/v1/items/5b98ff2b96b34af5b1e774cd9ec1f202/csv?layers=0"
+DATA_DIR = Path(__file__).resolve().parents[2] / "Data" / "Seattle_City_Crash_Data"
+RAW_COLLISIONS_PATH = DATA_DIR / "SDOT_Collisions_All_Years_1_219605877446562784.zip"
+CLEANED_COLLISIONS_PATH = DATA_DIR / "Seattle_Crashes_Cleaned.parquet"
 
 #The columns we don't need for our analysis.
 UNUSED_COLUMNS = [
@@ -63,8 +65,24 @@ def clean_collisions(raw):
 
     return df.drop(columns=["x", "y"]).reset_index(drop=True)
 
+def read_raw_collisions(path=RAW_COLLISIONS_PATH):
+    """Read raw collision data from a local file or URL"""
+    return pd.read_csv(path, dtype="string")
 
-def load_collisions(path=SEATTLE_COLLISIONS_URL):
-    """Read the City CSV and return the cleaned crash data."""
-    raw = pd.read_csv(path, dtype="string")
-    return clean_collisions(raw)
+def prepare_collisions(raw_path=RAW_COLLISIONS_PATH, output_path=CLEANED_COLLISIONS_PATH, update_weather=False):
+    """Clean the raw collision data and save it as Parquet"""
+    raw = read_raw_collisions(raw_path)
+    df = clean_collisions(raw)
+    df.to_parquet(output_path, index=False)
+    if update_weather:
+        weather.update_weather(df, target=weather.BASELINE_PATH,
+                               baseline=weather.BASELINE_PATH,
+                               max_requests=None, verbose=True)
+
+def load_collisions(path=CLEANED_COLLISIONS_PATH, add_weather=True):
+    """Load the prepared collision dataset, optionally with weather data merged in."""
+    df = pd.read_parquet(path)
+    if add_weather:
+        return weather.add_weather(df)
+    else:
+        return df
