@@ -5,7 +5,7 @@ from crashlens import weather
 
 
 # TEST DATA
-crashes = pd.DataFrame({
+crashes=pd.DataFrame({
     "INCKEY": [1, 2, 3],
     "INCDTTM": ["1/15/2015 5:29:00 PM",
                 "7/4/2019 9:15:00 PM",
@@ -14,6 +14,14 @@ crashes = pd.DataFrame({
     "longitude": [-122.3321, -122.3035, -122.3016],
 })
 
+crashes_updated=pd.DataFrame({
+    "INCKEY": [1, 2, 3],
+    "INCDTTM": ["1/15/2015 5:29:00 PM",
+                "7/5/2019 9:15:00 PM",
+                "3/2/2021"],
+    "latitude": [47.6062, 47.6553, 47.5301],
+    "longitude": [-122.3321, -122.3035, -122.3016],
+})
 
 
 # smoke test; check if we correctly add weather data to crash data
@@ -41,9 +49,12 @@ def test_crash_times_utc():
     assert result[1] == pd.Timestamp("2019-07-05 04:00", tz="UTC")
     assert pd.isna(result[2])
 
-# edge test; make sure we don't assign a time during ambiguous fall-back hour
-def edge():
-    return True
+# edge test; see if we get 'False' from _up_to_date when a crash date has been updated.
+def test__up_to_date():
+    result=weather._up_to_date(crashes,crashes_updated)
 
-def pattern():
+    assert list(result) == [True,False,True]
+    
+# pattern test; 
+def test_():
     return True
