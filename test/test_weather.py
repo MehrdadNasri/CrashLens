@@ -26,6 +26,12 @@ crashes_updated=pd.DataFrame({
 
 # smoke test; check if we correctly add weather data to crash data
 def test_add_weather(tmp_path):
+    """
+    author: shepardwx
+    reviewer: 
+    category: smoke test
+    """
+
     wx = weather.read_weather(tmp_path / "none.csv.gz")
     result = weather.add_weather(crashes, wx)
 
@@ -43,6 +49,12 @@ def test_add_weather(tmp_path):
 
 # one shot test; check that we convert correctly from pdt/pst to UTC, and don't give a time when local time is missing
 def test_crash_times_utc():
+    """
+    author: shepardwx
+    reviewer: 
+    category: one shot test
+    """
+
     result=weather.crash_times_utc(crashes=crashes)
 
     assert result[0] == pd.Timestamp("2015-01-16 01:00", tz="UTC")
@@ -51,12 +63,24 @@ def test_crash_times_utc():
 
 # edge test; see if we get 'False' from _up_to_date when a crash date has been updated.
 def test__up_to_date():
+    """
+    author: shepardwx
+    reviewer: 
+    category: edge test
+    """
+
     result=weather._up_to_date(crashes,crashes_updated)
 
     assert list(result) == [True,False,True]
     
 # pattern test; 
 def test__km():
+    """
+    author: shepardwx
+    reviewer: 
+    category: pattern test
+    """
+
     lats=list(crashes['latitude'])
     lons=list(crashes['longitude'])
 
