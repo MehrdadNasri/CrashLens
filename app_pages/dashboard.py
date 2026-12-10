@@ -2,6 +2,10 @@ import streamlit as st
 from pathlib import Path
 
 from src.crashlens.data_processing import load_data
+from src.crashlens.dashboard_ui import data_filter
+from src.crashlens.dashboard_ui import road_user_row
+from src.crashlens.dashboard_ui import severity_row
+from src.crashlens.dashboard_ui import time_row
 
 df = load_data("Seattle_Crashes_with_weather.zip")
 
@@ -19,20 +23,35 @@ def main_interface(df):
     st.header("Main Interface")
     st.dataframe(df, use_container_width=True)
 
-def statistics_interface():
-    st.header("Statistics Overview")
-    st.write("Controls, notes, or chat go here.")
+def filter_interface():
+    st.header("Data Settings")
+
+    road_user_state = road_user_row()
+    st.divider()
+    severity_state = severity_row()
+    st.divider()
+    st.markdown("**Time of Day**")
+    time_state = time_row()
+    #st.slider("",0,24,(9,17))
+
+    return {
+        "categorical": {"road_user": road_user_state,
+                        "severity": severity_state},
+        "numeric": {"time": time_state}
+        #"weather": weather_row(),
+    }
 
 st.button("Statistics Overview", on_click=click_button)
 
 if st.session_state.clicked:
     left_col, right_col = st.columns([0.5, 0.5], gap="large")
 
-    with left_col:
-        main_interface(df)
-
     with right_col:
-        statistics_interface()
+            filter_state = filter_interface()
+    
+    with left_col:
+        filtered_df = data_filter(df,filter_state)
+        main_interface(filtered_df)
 
 else:
     main_interface(df)
