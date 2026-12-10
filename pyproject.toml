@@ -29,6 +29,7 @@ dependencies = [
     "requests",
     "warnings",
     "itertools"
+    "pyarrow",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",

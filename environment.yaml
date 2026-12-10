@@ -12,6 +12,7 @@ dependencies:
   - scipy
   - streamlit
   - pytest
+  - pyarrow
   - folium
   - streamlit
   - requests

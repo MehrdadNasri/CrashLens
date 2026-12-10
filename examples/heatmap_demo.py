@@ -1,45 +1,46 @@
-import os
-from pathlib import Path
-
 import streamlit as st
-from streamlit_folium import st_folium
-
-from crashlens.geoprocessing import load_collisions, filter_collisions
+from crashlens.data import load_collisions
+from crashlens.geoprocessing import filter_collisions
+from crashlens.crash_popups import prepare_popup_data
 from crashlens.visualization import create_collision_map
 
-if not os.getenv("CARTO_API_KEY"):
-    os.environ["CARTO_API_KEY"] = st.secrets["CARTO_API_KEY"]
-
-DATA_PATH = (Path(__file__).resolve().parents[1] / "src/crashlens/Seattle_Crashes_Cleaned.csv")
-
-st.set_page_config(page_title="CrashLens", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="CrashLens", layout="wide")
 st.markdown(
     """
     <style>
         .block-container {
-            padding-top: 1rem;
-            padding-bottom: 0rem;
-            padding-left: 1rem;
-            padding-right: 1rem;
-            max-width: 100%;
+            max-width: 1800px;
+            padding-top: 2rem;
+            padding-bottom: 2rem;
         }
     </style>
     """,
-    unsafe_allow_html=True,
+    unsafe_allow_html=True
 )
 
-@st.cache_data
+@st.cache_data(ttl=86400)
 def get_data():
-    return load_collisions(DATA_PATH)
+    return load_collisions()
+
+@st.cache_data(ttl=86400, max_entries=4)
+def get_map_html(mode):
+    df = get_data()
+    filtered = filter_collisions(df, mode)
+    popup_data = prepare_popup_data(filtered)
+    coordinates = filtered[["latitude", "longitude"]]
+    m = create_collision_map(coordinates, popup_data=popup_data)
+    html = m.get_root().render()
+
+    return html, len(filtered)
 
 st.title("CrashLens")
-st.caption("Explore historical traffic collisions in Seattle.")
+st.caption("Explore historical traffic collisions in Seattle")
 
-df = get_data()
+left, right = st.columns([3, 1])
+with left:
+    mode = st.radio("Transportation mode",["All", "Walking", "Cycling", "Driving"], horizontal=True)
+html, n_collisions = get_map_html(mode.lower())
+with right:
+    st.metric("Mapped crashes", f"{n_collisions:,}")
 
-mode = st.radio("Transportation mode", ["All", "Walking", "Cycling", "Driving"], horizontal=True,)
-filtered = filter_collisions(df, mode.lower())
-st.metric("Mapped crashes", f"{len(filtered):,}")
-m = create_collision_map(filtered)
-st_folium(m, use_container_width=True, height=850, returned_objects=[], key="collision_map")
-st.caption("Historical reported crash density, not risk.")
+st.iframe(html, width="stretch", height=750)
