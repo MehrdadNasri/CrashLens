@@ -56,5 +56,11 @@ def test__up_to_date():
     assert list(result) == [True,False,True]
     
 # pattern test; 
-def test_():
-    return True
+def test__km():
+    lats=list(crashes['latitude'])
+    lons=list(crashes['longitude'])
+
+    for case_i in range(len(crashes)):
+        result = weather._km([lats[case_i],lats[case_i]+1],[lons[case_i],lons[case_i]])
+        difference = result[1] - result[0]
+        assert list(difference) == pytest.approx([0,110.57])
