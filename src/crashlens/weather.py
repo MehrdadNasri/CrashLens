@@ -57,19 +57,31 @@ FILE_COLUMNS = KEY_COLUMNS + OUT_COLUMNS
 
 KM_PER_DEG = np.array([111.32 * np.cos(np.deg2rad(47.6)), 110.57])   # (lon, lat) at seattle's lat
 
-
+# AI disclosure: used AI to debug open-meteo downloading code; it recommended this error class for exceeding maximum requests.
 class DailyLimitError(RuntimeError):
     """max request limit from open-meteo"""
 
 
 def crash_times_utc(crashes):
-    """convert given crash day/hour into UTC, or ambiguous if they're during fall back"""
+    """
+        this function given crash day/hour into UTC, or ambiguous if they're during fall back
+    
+        PARAMETERS: crashes (pandas df)
+        RETURNS:    local (df of UTC datetimes)
+    """
     local = pd.to_datetime(crashes["INCDTTM"], format="%m/%d/%Y %I:%M:%S %p", errors="coerce")
     local = local.dt.tz_localize(LOCAL_TZ, ambiguous="NaT", nonexistent="shift_forward")
     return local.dt.tz_convert("UTC").dt.round("h")
 
 
 def _km(lat, lon):
+    """
+        This function takes in lists of (lat/lon), and computes those from degrees to distance in km
+
+        PARAMETERS: lat (list), lon (list)
+        RETURNS:    a 2xn array, where n is the number of lats/lons, with the 'x' and 'y' coordinates converted into km,
+                    for distance-calculating purposes.
+    """
     return np.column_stack([np.asarray(lon, float), np.asarray(lat, float)]) * KM_PER_DEG
 
 
