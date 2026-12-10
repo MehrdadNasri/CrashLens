@@ -27,6 +27,7 @@ dependencies = [
     "streamlit",
     "streamlit-folium",
     "pyarrow",
+    "requests"
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
