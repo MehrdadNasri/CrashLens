@@ -2,6 +2,10 @@ import streamlit as st
 import pandas as pd
 import warnings
 
+import calendar
+from src.crashlens import analyzing_routes as ar
+from src.crashlens import visualizing_route_stats as vr
+
 def road_user_row():
     with st.container(horizontal = True):
         st.markdown("**Road User**")
@@ -105,3 +109,82 @@ def data_filter(df, filter_states):
         filtered_df = filtered_df[hours.isin(category_states)]
 
     return filtered_df
+
+
+# Visualization functions 
+
+def display_specified_figure(fig, key):
+    """TODO"""
+    if fig is None:
+        st.info("No collision data available.")
+    else:
+        st.plotly_chart(fig, use_container_width=True, key=key)
+
+def route_overview(routes_df, incidents_df, route_colors):
+    """TODO"""
+    summary = ar.compare_routes(routes_df, incidents_df)
+    st.header("Route Overview")
+    if summary.empty:
+        st.info("No routes selected.")
+        return
+
+    columns = st.columns(len(summary))
+    for col, (_, route) in zip(columns, summary.iterrows()):
+        with col:
+            with st.container(border=True):
+                st.subheader(f"Route {route['Route_ID']}")
+                st.metric("Distance", f"{route['Distance']:.2f} mi")
+                st.metric("Estimated travel time", f"{route['estimated time']} min")
+
+                # st.metric("Historical collisions", f"{route['collision_count']:,}")
+                # st.metric("Collisions per mile", f"{route['collisions_per_distance']:.2f}")
+
+    collisions_by_route_fig = vr.plot_total_collisions(summary, route_colors)
+    collisions_by_distance_fig = vr.plot_collisions_per_distance(summary, route_colors)
+
+    display_specified_figure(collisions_by_route_fig, "total_collisions")
+    display_specified_figure(collisions_by_distance_fig, "collisions_per_distance")
+
+
+
+def severity_interface(routes_df, incidents_df, route_colors):
+    """TODO"""
+
+    st.subheader("Collision Severity and Casualties")
+    severity = ar.compare_severity(routes_df, incidents_df)
+    casualties = ar.compare_casualties(routes_df, incidents_df)
+
+    severity_fig = vr.plot_severity(severity, route_colors)
+    casualties_fig = vr.plot_casualties(casualties, route_colors)
+
+    display_specified_figure(severity_fig, "severity")
+    display_specified_figure(casualties_fig, "casualties")
+
+    casualties = casualties.rename(columns={
+        "INJURIES": "Injuries",
+        "SERIOUSINJURIES": "Serious injuries",
+        "FATALITIES": "Fatalities"
+    })
+    with st.expander("View Casualty Summary"):
+        st.dataframe(casualties, use_container_width=True)
+
+
+def temporal_interface(routes_df, incidents_df, route_colors):
+    """TODO"""
+
+    st.subheader("Temporal Collision Trends")
+
+    annual_trends = ar.compare_annual(routes_df, incidents_df)
+    monthly_trends = ar.compare_monthly(routes_df, incidents_df)
+    seasonal_trends = ar.compare_seasonal(routes_df, incidents_df)
+    daily_trends = ar.compare_daily(routes_df, incidents_df)
+
+    annual_fig = vr.plot_annual_trends(annual_trends, route_colors)
+    monthly_fig = vr.plot_monthly_trends(monthly_trends, route_colors)
+    seasonal_fig = vr.plot_seasonal_trends(seasonal_trends, route_colors)
+    daily_fig = vr.plot_daily_trends(daily_trends, route_colors)
+
+    display_specified_figure(annual_fig, "annual_trends")
+    display_specified_figure(monthly_fig, "monthly_trends")
+    display_specified_figure(seasonal_fig, "seasonal_trends")
+    display_specified_figure(daily_fig, "daily_trends")
