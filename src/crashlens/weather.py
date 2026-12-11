@@ -202,7 +202,12 @@ def _nearest(crashes, t, wx):
 
 
 def _rows(crashes, t, source, wx=None):
-    """Weather-file rows for these crashes."""
+    """
+        Weather-file rows for these crashes.
+    
+        PARAMETERS: crashes (df of crashes), t (PD series of crash times in utc, rounded to the hour), source (str; which model pulled from open-meteo for that collision, or missing), wx (df of weather from _nearest())
+        RETURNS:    df of crashes with weather variables, and which model was pulled from open-meteo for each.
+    """
     rows = crashes[KEY_COLUMNS].reset_index(drop=True).assign(
         wx_time_utc=t.to_numpy(), wx_source=source)
     if wx is not None:
