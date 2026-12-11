@@ -28,7 +28,7 @@ dependencies = [
     "streamlit-folium",
     "requests",
     "warnings",
-    "itertools"
+    "itertools",
     "pyarrow",
     "plotly>=6.0",
 ]

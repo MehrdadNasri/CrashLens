@@ -16,6 +16,6 @@ dependencies:
   - folium
   - requests
   - pip
-  - plotly
+  - plotly>=6.0
   - pip:
       - streamlit-folium
