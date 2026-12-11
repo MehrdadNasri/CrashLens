@@ -71,6 +71,7 @@ def test_oneshot_compare_routes():
     incidents_df = make_incidents_along_routes_df()
     summary = ar.compare_routes(routes_df, incidents_df)
     assert summary['collision_count'].tolist() == [3,3]
+    assert summary['collisions_per_distance'].tolist() == [3/5.32, 3/4.32]
     return 
 
 
