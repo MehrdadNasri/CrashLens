@@ -1,8 +1,8 @@
 import numpy as np
 import pandas as pd
 
-# Brainstorming
-# * total distance -- miles and m/km 
+# ------ Brainstorming ------- 
+# * total distance -- miles and m/km ?
 # * Temporal trends -- season, month, year, day of week, time of day
 # * collisions along route 
 # * weather -- rain, sunny, etc. 
@@ -13,7 +13,7 @@ import pandas as pd
 ### BASIC FUNCTIONS ###
 
 def compare_routes(routes_df, incidents_df):
-    """Returns one summary row per route. 
+    """Creates a summary row per route that shows the . 
     Adds to original routes_df by adding the number of incidents occuring and collisions per distance.
 
     Assuming:
@@ -24,15 +24,17 @@ def compare_routes(routes_df, incidents_df):
     * Need to know distance and time units
     * Add unit conversions (km, m, mi, etc.) as well as for time
     * Make sure column names are correct with route selection implementation
+
+    Parameters 
+    -----------
+
+    Returns 
+    --------
     """
     summary = routes_df.copy()
-
-    # Counting the unique incidents within with each route
     counts = incidents_df.groupby("Route_ID")["Incident_ID"].nunique()
     summary["collision_count"] = (summary["Route_ID"].map(counts).fillna(0).astype(int))
-
-    # Calculating collisions per unit distance
-    summary["collisions_per_distance"] = (summary["collision_count"] / summary["Distance"])
+    summary["collisions_per_distance"] = (summary["collision_count"] / summary["Distance"].replace(0, np.nan))
     return summary
 
 def compare_categories(routes_df, incidents_df, category):
@@ -49,78 +51,41 @@ def compare_categories(routes_df, incidents_df, category):
     Output: counts of collisions within a category
     """
     incidents = incidents_df.drop_duplicates(subset=["Route_ID", "Incident_ID"]).copy()
-
-    # Counting collisions per route and by category
     counts = pd.crosstab(incidents["Route_ID"], incidents[category]) #pd.crosstab automatically computes a frequency table
-
+    counts = counts.reindex(routes_df["Route_ID"], fill_value=0)
     return counts
 
-def calculate_percentages(counts):
-    """This fucnction converts category counts to percentages for each route"""
-
-    totals = counts.sum(axis=1)
-    percentages = counts.div(totals.replace(0, np.nan), axis=0) * 100
-    return percentages
 
 
-
-### SPECIFIC FUNCTIONS FOR DIFFERENT COLUMNS/PURPOSES ###
-
-# Severity 
 def compare_severity(routes_df, incidents_df):
-    """Returns collision counts by severity for each route"""
-
+    """ TODO """
     return compare_categories(routes_df, incidents_df, "SEVERITYDESC")
 
-# Casaulties
 def compare_casualties(routes_df, incidents_df):
-    """Returns total recorded injuries, serious injuries, and fatalities for each route."""
+    """TODO """
     
     columns = ["INJURIES", "SERIOUSINJURIES", "FATALITIES"]
     incidents = incidents_df.drop_duplicates(subset=["Route_ID", "Incident_ID"]).copy()
 
-    # Summing casualties for each route
     casualties = incidents.groupby("Route_ID")[columns].sum(min_count=1)
-    # Including routes with zero collisions
     casualties = casualties.reindex(routes_df["Route_ID"], fill_value=0)
 
     return casualties
 
-# Collision Type
-def compare_collision_types(routes_df, incidents_df):
-    """Returns counts by collision type for each route
-    ex: rear-end collisions, sideswipes, pedestrian collisions, parked car collisions
-    
-    """
-    return compare_categories(routes_df, incidents_df, "COLLISIONTYPE")
-
-# Types of Junctions
-def compare_junction_types(routes_df, incidents_df):
-    """Returns collision counts by junction type for each route"""
-
-    return compare_categories(routes_df, incidents_df, "JUNCTIONTYPE")
-
-
-
-
-### TEMPORAL ANALYSIS FUNCTIONS ###
-
-# Annual collisions
 def compare_annual(routes_df, incidents_df):
-    """Returns annual collision counts for each route."""
+    """TODO """
 
     incidents = incidents_df.copy()
     incidents["year"] = pd.to_datetime(incidents["crash_date"]).dt.year
-    incidents = incidents.dropna(subset=["year"])
+    incidents = incidents.dropna( subset=["year"])
     incidents["year"] = incidents["year"].astype(int)
 
     counts = compare_categories(routes_df, incidents, "year")
 
     return counts.sort_index(axis=1)
 
-#Monthly collisions
 def compare_monthly(routes_df, incidents_df):
-    """Returns collision counts by month of year for each route"""
+    """TODO """
 
     incidents = incidents_df.copy()
     incidents["month"] = pd.to_datetime(incidents["crash_date"]).dt.month
@@ -131,15 +96,11 @@ def compare_monthly(routes_df, incidents_df):
 
     return counts
 
-#Collisions by season
 def compare_seasonal(routes_df, incidents_df):
-    """Returns collision counts by meteorological season for each route"""
+    """ TODO"""
 
     incidents = incidents_df.copy()
-
     incidents["month"] = pd.to_datetime(incidents["crash_date"]).dt.month
-
-    # Defining seasons
     seasons = {1: "Winter", 2: "Winter", 3: "Spring", 4: "Spring", 5: "Spring", 6: "Summer", 
                7: "Summer", 8: "Summer", 9: "Fall", 10: "Fall", 11: "Fall", 12: "Winter"}
 
@@ -147,23 +108,24 @@ def compare_seasonal(routes_df, incidents_df):
 
     counts = compare_categories(routes_df, incidents, "season")
     counts = counts.reindex(columns=["Winter", "Spring", "Summer", "Fall"], fill_value=0)
-
     return counts
 
-# Day of week trends
 def compare_daily(routes_df, incidents_df):
-    """Returns collision counts by day of week for each route"""
+    """ TODO
+    This function creates 
+    Input: 
+
+    Output: Returns collision counts by day of week for each route"""
 
     incidents = incidents_df.dropna(subset=["crash_day"])
-
     days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     counts = compare_categories(routes_df, incidents, "crash_day")
     counts = counts.reindex(columns=days, fill_value=0)
-
     return counts
 
 
 # Time of day collision trends 
+# def compare_hourly(routes_df, incidents_df):
 
 ### WEATHER & ENVIRONMENT TRENDS ###
 
