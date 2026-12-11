@@ -6,14 +6,16 @@ from crashlens.dashboard_ui import data_filter
 from crashlens.dashboard_ui import road_user_row
 from crashlens.dashboard_ui import severity_row
 from crashlens.dashboard_ui import time_row
+from crashlens.dashboard_ui import day_of_week_row
 from crashlens.dashboard_ui import route_overview
 from crashlens.dashboard_ui import temporal_interface
 from crashlens.dashboard_ui import severity_interface
 
 from crashlens import analyzing_routes as ar
 from crashlens import visualizing_route_stats as vr 
+ROOT = Path(__file__).resolve().parents[1]
 
-df = load_data("Data/Seattle_City_Crash_Data/Seattle_Crashes_with_weather.zip")
+df = load_data(str(ROOT/"Data/Seattle_City_Crash_Data/Seattle_Crashes_with_weather.zip"))
 
 ##### REMOVE THE FOLLOWING CODE ONCE GET THE ROUTE ID INFORMATION #####
 # The following code creates temporary route IDs and randomly assigns them to crashes in the dataset
@@ -60,13 +62,15 @@ def filter_interface():
     st.divider()
     severity_state = severity_row()
     st.divider()
-    st.markdown("**Time of Day**")
+    day_of_week_state = day_of_week_row()
+    st.divider()
     time_state = time_row()
     #st.slider("",0,24,(9,17))
 
     return {
         "categorical": {"road_user": road_user_state,
-                        "severity": severity_state},
+                        "severity": severity_state,
+                        "day_of_week": day_of_week_state},
         "numeric": {"time": time_state}
         #"weather": weather_row(),
     }
