@@ -1,11 +1,11 @@
 import streamlit as st
 from pathlib import Path
 
-from src.crashlens.data_processing import load_data
-from src.crashlens.dashboard_ui import data_filter
-from src.crashlens.dashboard_ui import road_user_row
-from src.crashlens.dashboard_ui import severity_row
-from src.crashlens.dashboard_ui import time_row
+from crashlens.data_processing import load_data
+from crashlens.dashboard_ui import data_filter
+from crashlens.dashboard_ui import road_user_row
+from crashlens.dashboard_ui import severity_row
+from crashlens.dashboard_ui import time_row
 
 df = load_data("Data/Seattle_City_Crash_Data/Seattle_Crashes_with_weather.zip")
 
