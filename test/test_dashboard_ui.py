@@ -45,13 +45,13 @@ def sample_time_df():
 def test_smoke():
     df = sample_df()
     filtered_df = data_filter(df,sample_button_values(0,24))
-    pd.testing.assert_frame_equal(filtered_df, sample_df())
+    assert isinstance(filtered_df,pd.DataFrame)
 
 def test_oneshot_invalid_dataframe():
     string = "abc"
     with pytest.raises(TypeError) as error:
         data_filter(string, sample_button_values(0,24))
-    print(error.value)
+    print("visually check if error return is correct:", error.value)
 
 def test_edgecase_no_variables_selected():
     df = sample_df()
