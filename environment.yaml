@@ -14,9 +14,8 @@ dependencies:
   - pytest
   - pyarrow
   - folium
-  - streamlit
   - requests
-  - warnings
   - pip
+  - plotly
   - pip:
       - streamlit-folium
