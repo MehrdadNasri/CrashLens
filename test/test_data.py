@@ -8,7 +8,7 @@ def test_smoke_data():
         author: Mehrdad
         reviewer: Miguel
         category: smoke test
-        justification: Making sure the data is cleaned without errors"""
+        justification: Making sure the data cleaning function can be called without errors"""
     raw = pd.DataFrame({
         "INCDTTM": ["01/01/2020 12:00", "02/02/2020 13:30"],
         "x": [1234567, 2345678],
@@ -35,7 +35,7 @@ def test_one_shot_data():
         justification: Making sure the date is parsed correctly and the number of rows is correct"""
     
     raw = pd.DataFrame({
-        "INCDTTM": ["01/01/2020 12:00", "02/02/2020 13:30"],
+        "INCDTTM": ["01/07/2020 12:00", "02/12/2020 13:30"],
         "x": [1234567, 2345678],
         "y": [7654321, 8765432],
         "INCKEY": [1, 2],
@@ -50,7 +50,8 @@ def test_one_shot_data():
     })
     cleaned = clean_collisions(raw)
     assert cleaned.shape[0] == 2
-    assert cleaned.iloc[0]["crash_date"] == pd.Timestamp("2020-01-01")
+    assert cleaned.iloc[0]["crash_date"] == pd.Timestamp("2020-01-07")
+    assert cleaned.iloc[1]["crash_date"] == pd.Timestamp("2020-02-12")
 
 
 def test_edge_case_data():
