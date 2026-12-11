@@ -6,6 +6,7 @@ from crashlens.dashboard_ui import data_filter
 from crashlens.dashboard_ui import road_user_row
 from crashlens.dashboard_ui import severity_row
 from crashlens.dashboard_ui import time_row
+from crashlens.dashboard_ui import day_of_week_row
 
 df = load_data("Data/Seattle_City_Crash_Data/Seattle_Crashes_with_weather.zip")
 
@@ -30,13 +31,16 @@ def filter_interface():
     st.divider()
     severity_state = severity_row()
     st.divider()
+    day_of_week_state = day_of_week_row()
+    st.divider()
     st.markdown("**Time of Day**")
     time_state = time_row()
     #st.slider("",0,24,(9,17))
 
     return {
         "categorical": {"road_user": road_user_state,
-                        "severity": severity_state},
+                        "severity": severity_state,
+                        "day_of_week": day_of_week_state},
         "numeric": {"time": time_state}
         #"weather": weather_row(),
     }

@@ -10,13 +10,15 @@ def sample_df():
             "PEDCOUNT": [2,1,1,0,0],
             "PEDCYLCOUNT": [0,1,1,1,2],
             "SEVERITYDESC": ["Property Damage Only Collision", "Injury Collision", "Serious Injury Collision", "Fatal Collision", "Fatal Collision"],
+            "crash_day": ["Monday","Monday","Sunday","Tuesday","Friday"],
             "crash_time": ["8:00:00 PM", "9:21:22 AM", "5:12:00 AM", "12:00:00 PM", "1:59:32 PM"]})
     return df
 
 def sample_button_values(min_hour, max_hour):
     filter_states = {
         "categorical" : {"road_user": {"All": True},
-                         "severity": {"All": True}},
+                         "severity": {"All": True},
+                         "day_of_week": {"All": True}},
         "numeric": {"time": list(range(min_hour,max_hour + 1))}        
     }
     return filter_states
@@ -24,7 +26,8 @@ def sample_button_values(min_hour, max_hour):
 def false_button_values():
     filter_states = {
         "categorical": {"road_user": {"All": False},
-                        "severity": {"All": False}},
+                        "severity": {"All": False},
+                        "day_of_week": {"All": False}},
         "numeric": {"time": list(range(0, 25))}
         }
     return filter_states
@@ -35,6 +38,7 @@ def sample_time_df():
         "PEDCOUNT": [0] * 24,
         "PEDCYLCOUNT": [0] * 24,
         "SEVERITYDESC": ["Injury Collision"] * 24,
+        "crash_day": ["Monday"] * 24,
         "crash_time": pd.date_range(
             start="2025-01-01 00:00:00",
             periods=24,
@@ -58,8 +62,6 @@ def test_edgecase_no_variables_selected():
     with pytest.warns(UserWarning) as warning:
         data_filter(df, false_button_values())
     print(warning[0].message)
-
-
 
 time_pairs = list(combinations_with_replacement(range(25), 2))
 def test_pattern_time_of_day():
