@@ -248,6 +248,9 @@ def update_weather(crashes, target=None, baseline=None,
     new = [_rows(todo[t.isna()], t[t.isna()], "no_time")]   # nothing to download
 
     def save():
+        """
+            save a file with old rows and new rows so far.
+        """
         if any(len(f) for f in new):
             out = pd.concat([f for f in [saved, *new] if len(f)], ignore_index=True)
             out = out.drop_duplicates("INCKEY", keep="last")
