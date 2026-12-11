@@ -123,13 +123,16 @@ def _up_to_date(crashes, weather):
 
 # download new weather if needed
 
-_recent_calls = []   # count recent requests to stay below the limit.
+_recent_calls = []   # count recent requests to stay below the limit; also suggested by AI help for downloading open-meteo data
 
 # AI assist to debug open-meteo download; kept exceeding limits, downloading from the wrong days/models.
 def fetch_open_meteo(model, lat, lon, start, end):
     """
-    download hourly weather at points (lat, lon) from start to end ('YYYY-MM-DD').
-    returns lat, lon (the center of each model cell each point snapped to), time_utc, WX_COLUMNS.
+        download hourly weather at points (lat, lon) from start to end ('YYYY-MM-DD').
+        returns lat, lon (the center of each model cell each point snapped to), time_utc, WX_COLUMNS.
+
+        PARAMETERS: model (str; era5_seamless or gfs_hrrr depending on our time period), lat/lon (PD series of floats), start/end (str; 'YYYY-MM-DD')
+        RETURNS:    df of downloaded weather data for the given parameters; each row is a particular model at one hour
     """
     days = (pd.Timestamp(end) - pd.Timestamp(start)).days + 1
     weight = len(lat) * max(1, len(HOURLY_VARS) / 10) * max(1, days / 14)
@@ -181,7 +184,11 @@ def fetch_open_meteo(model, lat, lon, start, end):
 
 
 def _nearest(crashes, t, wx):
-    """get weather at each collision's nearest grid cell in wx, at hour t."""
+    """
+        get weather at each collision's nearest grid cell in wx, at hour t.
+
+        PARAMETERS: 
+    """
     cells = wx[["lat", "lon"]].drop_duplicates().reset_index(drop=True)
     dist, i = cKDTree(_km(cells["lat"], cells["lon"])).query(
         _km(crashes["latitude"], crashes["longitude"]))
