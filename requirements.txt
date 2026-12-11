@@ -4,3 +4,4 @@ numpy
 streamlit-folium
 itertools
 pytest
+plotly
