@@ -1,20 +1,19 @@
 import streamlit as st
 from pathlib import Path
 
-from src.crashlens.data_processing import load_data
-from src.crashlens.dashboard_ui import data_filter
-from src.crashlens.dashboard_ui import road_user_row
-from src.crashlens.dashboard_ui import severity_row
-from src.crashlens.dashboard_ui import time_row
-from src.crashlens.dashboard_ui import route_overview
-from src.crashlens.dashboard_ui import temporal_interface
-from src.crashlens.dashboard_ui import severity_interface
+from crashlens.data_processing import load_data
+from crashlens.dashboard_ui import data_filter
+from crashlens.dashboard_ui import road_user_row
+from crashlens.dashboard_ui import severity_row
+from crashlens.dashboard_ui import time_row
+from crashlens.dashboard_ui import route_overview
+from crashlens.dashboard_ui import temporal_interface
+from crashlens.dashboard_ui import severity_interface
 
-from src.crashlens import analyzing_routes as ar
-from src.crashlens import visualizing_route_stats as vr 
+from crashlens import analyzing_routes as ar
+from crashlens import visualizing_route_stats as vr 
 
-df = load_data("Seattle_Crashes_with_weather.zip")
-
+df = load_data("Data/Seattle_City_Crash_Data/Seattle_Crashes_with_weather.zip")
 
 ##### REMOVE THE FOLLOWING CODE ONCE GET THE ROUTE ID INFORMATION #####
 # The following code creates temporary route IDs and randomly assigns them to crashes in the dataset

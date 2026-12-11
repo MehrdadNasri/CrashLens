@@ -1,7 +1,7 @@
 import pytest 
 import pandas as pd
 import numpy as np 
-from src.crashlens import analyzing_routes as ar
+from crashlens import analyzing_routes as ar
 
 routes = ["A", "B"]
 
