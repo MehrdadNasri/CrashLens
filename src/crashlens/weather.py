@@ -217,14 +217,18 @@ def _rows(crashes, t, source, wx=None):
 
 #  functions for accessing in data.py
 
+# AI assist to debug how update and add weather integrate with data.py
 def update_weather(crashes, target=None, baseline=None,
-                   max_requests=DEFAULT_MAX_REQUESTS, verbose=False):
+                   max_requests=DEFAULT_MAX_REQUESTS):
     """
-    get weather for crashes that don't have it (or whose time or location
-    was updated with this crash download), save it to target (default LOCAL_PATH),
-    and return all stored weather we'll need in add_weather(). Crashes are
-    grouped by model and month, one or a few requests per group. At most
-    max_requests requests (due to open-meteo limits).
+        get weather for crashes that don't have it (or whose time or location
+        was updated with this crash download), save it to target (default LOCAL_PATH),
+        and return all stored weather we'll need in add_weather(). Crashes are
+        grouped by model and month, one or a few requests per group. At most
+        max_requests requests (due to open-meteo limits).
+
+        PARAMETERS: crashes (df of crash data), target (path to which to save new weather data), baseline (path to existing wx data), max_requests (request limit for open-meteo)
+        RETURNS:    df of (potentially) updated weather data, if the crash data has changed or we've aquired new crashes (checked by _up_to_date)
     """
     target, baseline = target or LOCAL_PATH, baseline or BASELINE_PATH
     saved = read_weather(target)
@@ -266,8 +270,8 @@ def update_weather(crashes, target=None, baseline=None,
                 stopped = "request limit"
                 break
             del groups[(mdl, month)]
-            if verbose:
-                print(f"{mdl} {month}: {len(sub)} crashes, {n} request(s)")
+            
+            print(f"{mdl} {month}: {len(sub)} crashes, {n} request(s)")
 
             m0 = pd.Timestamp(f"{month}-01", tz="UTC")
             start = m0 - pd.Timedelta(days=1)   # a day early, if 6 hr precipitation is crossing midnight
@@ -340,5 +344,5 @@ if __name__ == "__main__":
 
     crashes = clean_collisions(read_raw_collisions(args.crashes))
     stored = update_weather(crashes, target=BASELINE_PATH, baseline=BASELINE_PATH,
-                            max_requests=None, verbose=True)
+                            max_requests=None)
     print(add_weather(crashes, stored)["wx_source"].value_counts(dropna=False))
