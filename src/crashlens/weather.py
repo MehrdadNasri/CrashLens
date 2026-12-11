@@ -108,7 +108,7 @@ def read_weather(*paths):
 
 def _up_to_date(crashes, weather):
     """
-        true if we got all weather from the CURRENT time/lat/lon. If those have been updated, false.
+        array of true if we got all weather from the CURRENT time/lat/lon. If those have been updated, false.
 
         PARAMETERS: crashes (df of our up-to-date crashes), weather (df of our existing weather data)
         RETURNS: array of True/False values for each INCKEY, to see if that weather row's time/date/lat/lon are up to date with crashes.
