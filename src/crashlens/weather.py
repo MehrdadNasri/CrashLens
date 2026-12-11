@@ -7,10 +7,10 @@ Switched to downloading weather from open-meteo, rather than a credentialed SQL 
 -otherwise, data.py will check if new crashes have been added/updated, and downloads more
 weather data if needed.
 
-Models: HRRR (3 km horizontal grid spacing) from 2018-01-01 00 UTC onwards;
+Weather Models: HRRR (3 km horizontal grid spacing) from 2018-01-01 00 UTC onwards;
 before that ERA5 (10-25 km horizontal grid spacing), or for hours where HRRR data is missing.
 
-Columns added: wx_time_utc, t2m (2-meter temperature; degrees Fahrenheit),
+Columns this code added to the crashes dataset: wx_time_utc, t2m (2-meter temperature; degrees Fahrenheit),
 rh (relative humidity; %), precip and precip_6h (inches in the 1 and 6 hours ending at wx_time_utc),
 spd and gust (sustain wind speed and instantaneous wind gusts; knots), dir (wind direction; degrees),
 wx_source (which model, or none), wx_lat and wx_lon (center of closest model cell),
@@ -57,7 +57,7 @@ FILE_COLUMNS = KEY_COLUMNS + OUT_COLUMNS
 
 KM_PER_DEG = np.array([111.32 * np.cos(np.deg2rad(47.6)), 110.57])   # (lon, lat) at seattle's lat
 
-
+# AI disclosure: used AI to debug open-meteo downloading code; it recommended an error for exceeding maximum requests.
 class DailyLimitError(RuntimeError):
     """max request limit from open-meteo"""
 
@@ -70,6 +70,7 @@ def crash_times_utc(crashes):
 
 
 def _km(lat, lon):
+    """this function computes differences in north and south distances (km) based on differences in latitude/longitude."""
     return np.column_stack([np.asarray(lon, float), np.asarray(lat, float)]) * KM_PER_DEG
 
 
@@ -296,7 +297,12 @@ if __name__ == "__main__":
     first build will exceed the daily open-meteo limit, but will save downloaded data -- run it again the next day to complete.
     """
     import argparse
-    from crashlens.data import RAW_COLLISIONS_PATH, clean_collisions, read_raw_collisions
+
+    from crashlens.data import (
+        RAW_COLLISIONS_PATH,
+        clean_collisions,
+        read_raw_collisions,
+    )
 
     ap = argparse.ArgumentParser(description=f"Build {BASELINE_PATH.name}")
     ap.add_argument("--crashes", default=RAW_COLLISIONS_PATH,
