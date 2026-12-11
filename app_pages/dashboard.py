@@ -6,7 +6,6 @@ from src.crashlens.dashboard_ui import data_filter
 from src.crashlens.dashboard_ui import road_user_row
 from src.crashlens.dashboard_ui import severity_row
 from src.crashlens.dashboard_ui import time_row
-
 from src.crashlens.dashboard_ui import route_overview
 from src.crashlens.dashboard_ui import temporal_interface
 from src.crashlens.dashboard_ui import severity_interface

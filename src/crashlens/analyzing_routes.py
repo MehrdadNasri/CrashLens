@@ -10,8 +10,6 @@ import pandas as pd
 # * Type of crash/collision
 # * collision hot spots on a route
 
-### BASIC FUNCTIONS ###
-
 def compare_routes(routes_df, incidents_df):
     """Creates a summary row per route that shows the . 
     Adds to original routes_df by adding the number of incidents occuring and collisions per distance.
@@ -54,7 +52,6 @@ def compare_categories(routes_df, incidents_df, category):
     counts = pd.crosstab(incidents["Route_ID"], incidents[category]) #pd.crosstab automatically computes a frequency table
     counts = counts.reindex(routes_df["Route_ID"], fill_value=0)
     return counts
-
 
 
 def compare_severity(routes_df, incidents_df):
