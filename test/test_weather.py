@@ -20,7 +20,7 @@ crashes_updated=pd.DataFrame({
                 "7/5/2019 9:15:00 PM",
                 "3/2/2021"],
     "latitude": [47.6062, 47.6553, 47.5301],
-    "longitude": [-122.3321, -122.3035, -122.3016],
+    "longitude": [-122.3321, -122.3035, -122.3316],
 })
 
 
@@ -71,7 +71,7 @@ def test__up_to_date():
 
     result=weather._up_to_date(crashes,crashes_updated)
 
-    assert list(result) == [True,False,True]
+    assert list(result) == [True,False,False]
     
 # pattern test; 
 def test__km():
