@@ -8,7 +8,9 @@ from crashlens.dashboard_ui import severity_row
 from crashlens.dashboard_ui import time_row
 from crashlens.dashboard_ui import day_of_week_row
 
-df = load_data("Data/Seattle_City_Crash_Data/Seattle_Crashes_with_weather.zip")
+ROOT = Path(__file__).resolve().parents[1]
+
+df = load_data(str(ROOT/"Data/Seattle_City_Crash_Data/Seattle_Crashes_with_weather.zip"))
 
 ###
 
