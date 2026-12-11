@@ -42,13 +42,7 @@ def sample_time_df():
         ).strftime("%I:%M:%S %p")
     })
 
-def test_smoke():
-    '''
-    author: ellington-chen1
-    reviewer: toireasamarie
-    category: smoke-test
-    justification: after reviewing toireasamarie's smoke test, I modified mine to simply just run the function
-    '''
+def test_smoke_data_filter():
     df = sample_df()
     data_filter(df,sample_button_values(0,24))
     return
@@ -65,20 +59,22 @@ def test_edgecase_no_variables_selected():
         data_filter(df, false_button_values())
     print(warning[0].message)
 
+
+
 time_pairs = list(combinations_with_replacement(range(25), 2))
-@pytest.mark.parametrize("min_hour, max_hour", time_pairs)
-def test_pattern_time_of_day(min_hour, max_hour):
+def test_pattern_time_of_day():
     df = sample_time_df()
 
-    filter_states = {
-        "categorical": {"road_user": {"All": True},
-                        "severity": {"All": True}},
-        "numeric": {"time": list(range(min_hour, max_hour + 1))}
-    }
+    for min_hour,max_hour in time_pairs:
+        filter_states = {
+            "categorical": {"road_user": {"All": True},
+                            "severity": {"All": True}},
+            "numeric": {"time": list(range(min_hour, max_hour + 1))}
+        }
 
-    filtered_df = data_filter(df, filter_states)
+        filtered_df = data_filter(df, filter_states)
 
-    if min_hour == 24:
-        assert filtered_df.empty
-    else:
-        assert not filtered_df.empty
+        if min_hour == 24:
+            assert filtered_df.empty
+        else:
+            assert not filtered_df.empty
