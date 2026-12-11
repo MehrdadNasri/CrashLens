@@ -43,9 +43,15 @@ def sample_time_df():
     })
 
 def test_smoke():
+    '''
+    author: ellington-chen1
+    reviewer: toireasamarie
+    category: smoke-test
+    justification: after reviewing toireasamarie's smoke test, I modified mine to simply just run the function
+    '''
     df = sample_df()
-    filtered_df = data_filter(df,sample_button_values(0,24))
-    assert isinstance(filtered_df,pd.DataFrame)
+    data_filter(df,sample_button_values(0,24))
+    return
 
 def test_oneshot_invalid_dataframe():
     string = "abc"
