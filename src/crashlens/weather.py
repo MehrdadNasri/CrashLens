@@ -185,9 +185,10 @@ def fetch_open_meteo(model, lat, lon, start, end):
 
 def _nearest(crashes, t, wx):
     """
-        get weather at each collision's nearest grid cell in wx, at hour t.
+        get weather at each collision's nearest grid cell in wx, at hour t. Query the wx df to find the closest (in km) model cells.
 
-        PARAMETERS: 
+        PARAMETERS: crashes (df of crashes), t (PD series of crash times in utc, rounded to the hour), wx (df of weather data from fetch_open_meteo())
+        RETURNS:    m: df with crash ids, columns for the weather variables, lat/lon of the closest model cell, and distance from that cell to the crash.
     """
     cells = wx[["lat", "lon"]].drop_duplicates().reset_index(drop=True)
     dist, i = cKDTree(_km(cells["lat"], cells["lon"])).query(
