@@ -35,7 +35,6 @@ def filter_interface():
     st.divider()
     day_of_week_state = day_of_week_row()
     st.divider()
-    st.markdown("**Time of Day**")
     time_state = time_row()
     #st.slider("",0,24,(9,17))
 
