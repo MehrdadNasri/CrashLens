@@ -7,10 +7,10 @@ Switched to downloading weather from open-meteo, rather than a credentialed SQL 
 -otherwise, data.py will check if new crashes have been added/updated, and downloads more
 weather data if needed.
 
-Models: HRRR (3 km horizontal grid spacing) from 2018-01-01 00 UTC onwards;
+Weather Models: HRRR (3 km horizontal grid spacing) from 2018-01-01 00 UTC onwards;
 before that ERA5 (10-25 km horizontal grid spacing), or for hours where HRRR data is missing.
 
-Columns added: wx_time_utc, t2m (2-meter temperature; degrees Fahrenheit),
+Columns this code added to the crashes dataset: wx_time_utc, t2m (2-meter temperature; degrees Fahrenheit),
 rh (relative humidity; %), precip and precip_6h (inches in the 1 and 6 hours ending at wx_time_utc),
 spd and gust (sustain wind speed and instantaneous wind gusts; knots), dir (wind direction; degrees),
 wx_source (which model, or none), wx_lat and wx_lon (center of closest model cell),

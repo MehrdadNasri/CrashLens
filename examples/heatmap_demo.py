@@ -2,7 +2,7 @@ import streamlit as st
 from crashlens.data import load_collisions
 from crashlens.geoprocessing import filter_collisions
 from crashlens.crash_popups import prepare_popup_data
-from crashlens.visualization import create_collision_map
+from crashlens.geovisualization import create_collision_map
 
 st.set_page_config(page_title="CrashLens", layout="wide")
 st.markdown(

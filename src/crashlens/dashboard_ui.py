@@ -1,0 +1,190 @@
+import streamlit as st
+import pandas as pd
+import warnings
+
+import calendar
+from crashlens import analyzing_routes as ar
+from crashlens import visualizing_route_stats as vr
+
+def road_user_row():
+    with st.container(horizontal = True):
+        st.markdown("**Road User**")
+        all_road_users = st.checkbox("All", value = True, key="all_road_users")
+    with st.container(horizontal = True):
+        car = st.checkbox("Car", disabled = all_road_users, value = all_road_users)
+        bike = st.checkbox("Bike", disabled = all_road_users, value = all_road_users)
+        pedestrian = st.checkbox("Pedestrian", disabled = all_road_users, value = all_road_users)
+    states = {
+        "All": all_road_users,
+        "VEHCOUNT": car,
+        "PEDCYLCOUNT": bike,
+        "PEDCOUNT": pedestrian
+    }
+
+    if not any(states.values()):
+            st.warning("Please select at least one road user.")
+    
+    return states
+
+def severity_row():
+    with st.container(horizontal = True):
+        st.markdown("**Crash Severity**")
+        all_crash_types = st.checkbox("All", value = True, key="all_crash_types")
+    with st.container(horizontal = True):
+        property = st.checkbox("Property Damage Only", disabled = all_crash_types, value = all_crash_types)
+        injury = st.checkbox("Injury", disabled = all_crash_types, value = all_crash_types)
+        serious_injury = st.checkbox("Serious Injury", disabled = all_crash_types, value = all_crash_types)
+        fatal = st.checkbox("Fatal", disabled = all_crash_types, value = all_crash_types)
+    states = {
+        "All": all_crash_types,
+        "Property Damage Only Collision": property,
+        "Injury Collision": injury,
+        "Serious Injury Collision": serious_injury,
+        "Fatal Collision": fatal
+    }
+
+    if not any(states.values()):
+        st.warning("Please select at least one crash severity.")
+
+    return states
+
+def time_row():
+     st.markdown("**Time of Day**")
+     min_hour, max_hour = st.slider("Time of Day", min_value=0, max_value=24, value=(0, 24), step=1, key = "time_slider", label_visibility="collapsed")
+     return list(range(min_hour, max_hour + 1))
+
+def data_filter(df, filter_states):
+    """
+    Dashboard button/checkbox inputs define data filtering for data table and graphics
+
+    Parameters
+    ----------
+    df: panda.DataFrame
+        Data frame containing crash records combined with weather data.
+        Should be assigned using load_data in data_processing.py.
+
+    filter_states: Dictionary
+        Dictionary output from filter_interface in dashboard.py that contains
+        nested dictionaries associated with specific button/checkbox data variables.
+
+    Returns
+    -------
+    df: panda.DataFrame
+        Data frame containin crash records combined with weather data with rows
+        filtered by the data with columns containing values associated with 
+        checked variable buttons/boxes.
+    """
+    if not isinstance(df, pd.DataFrame):
+        raise TypeError(f"Expected a Polars DataFrame, got {type(df).__name__} instead.")
+
+    filtered_df = df.copy()
+
+    for category, category_states in filter_states["categorical"].items():
+        if not any(category_states.values()):
+            warnings.warn(f"No options selected for {category}.",UserWarning)
+        
+        if category_states["All"]:
+            continue
+
+        selected = [label for label, state in category_states.items()
+                    if state and label != "All"]
+
+        if category == "road_user":
+            filtered_df = filtered_df[(filtered_df[selected] > 0).any(axis=1)]
+
+        elif category == "severity":
+            filtered_df = filtered_df[filtered_df["SEVERITYDESC"].isin(selected)]
+    
+    # Numerical filtering
+    for category, category_states in filter_states["numeric"].items():
+        if any(hour < 0 or hour > 24 for hour in category_states):
+            raise ValueError("Time inputs must be between 0 and 24.")
+        if category == "time":
+            hours = pd.to_datetime(
+                filtered_df["crash_time"],
+                format="%I:%M:%S %p",
+                errors="coerce"
+            ).dt.hour
+
+        filtered_df = filtered_df[hours.isin(category_states)]
+
+    return filtered_df
+
+
+# Visualization functions 
+
+def display_specified_figure(fig, key):
+    """TODO"""
+    if fig is None:
+        st.info("No collision data available.")
+    else:
+        st.plotly_chart(fig, use_container_width=True, key=key)
+
+def route_overview(routes_df, incidents_df, route_colors):
+    """TODO"""
+    summary = ar.compare_routes(routes_df, incidents_df)
+    st.header("Route Overview")
+    if summary.empty:
+        st.info("No routes selected.")
+        return
+
+    columns = st.columns(len(summary))
+    for col, (_, route) in zip(columns, summary.iterrows()):
+        with col:
+            with st.container(border=True):
+                st.subheader(f"Route {route['Route_ID']}")
+                st.metric("Distance", f"{route['Distance']:.2f} mi")
+                st.metric("Estimated travel time", f"{route['estimated time']} min")
+
+                # st.metric("Historical collisions", f"{route['collision_count']:,}")
+                # st.metric("Collisions per mile", f"{route['collisions_per_distance']:.2f}")
+
+    collisions_by_route_fig = vr.plot_total_collisions(summary, route_colors)
+    collisions_by_distance_fig = vr.plot_collisions_per_distance(summary, route_colors)
+
+    display_specified_figure(collisions_by_route_fig, "total_collisions")
+    display_specified_figure(collisions_by_distance_fig, "collisions_per_distance")
+
+
+
+def severity_interface(routes_df, incidents_df, route_colors):
+    """TODO"""
+
+    st.subheader("Collision Severity and Casualties")
+    severity = ar.compare_severity(routes_df, incidents_df)
+    casualties = ar.compare_casualties(routes_df, incidents_df)
+
+    severity_fig = vr.plot_severity(severity, route_colors)
+    casualties_fig = vr.plot_casualties(casualties, route_colors)
+
+    display_specified_figure(severity_fig, "severity")
+    display_specified_figure(casualties_fig, "casualties")
+
+    casualties = casualties.rename(columns={
+        "INJURIES": "Injuries",
+        "SERIOUSINJURIES": "Serious injuries",
+        "FATALITIES": "Fatalities"
+    })
+    with st.expander("View Casualty Summary"):
+        st.dataframe(casualties, use_container_width=True)
+
+
+def temporal_interface(routes_df, incidents_df, route_colors):
+    """TODO"""
+
+    st.subheader("Temporal Collision Trends")
+
+    annual_trends = ar.compare_annual(routes_df, incidents_df)
+    monthly_trends = ar.compare_monthly(routes_df, incidents_df)
+    seasonal_trends = ar.compare_seasonal(routes_df, incidents_df)
+    daily_trends = ar.compare_daily(routes_df, incidents_df)
+
+    annual_fig = vr.plot_annual_trends(annual_trends, route_colors)
+    monthly_fig = vr.plot_monthly_trends(monthly_trends, route_colors)
+    seasonal_fig = vr.plot_seasonal_trends(seasonal_trends, route_colors)
+    daily_fig = vr.plot_daily_trends(daily_trends, route_colors)
+
+    display_specified_figure(annual_fig, "annual_trends")
+    display_specified_figure(monthly_fig, "monthly_trends")
+    display_specified_figure(seasonal_fig, "seasonal_trends")
+    display_specified_figure(daily_fig, "daily_trends")

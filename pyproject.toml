@@ -26,8 +26,11 @@ dependencies = [
     "folium",
     "streamlit",
     "streamlit-folium",
+    "requests",
+    "warnings",
+    "itertools",
     "pyarrow",
-    "requests"
+    "plotly>=6.0",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
