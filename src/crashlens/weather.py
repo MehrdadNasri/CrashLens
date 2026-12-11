@@ -336,11 +336,16 @@ def add_weather(crashes, weather=None):
 
 if __name__ == "__main__":
     """
-    only for building our initial weather dataset, or i suppose updating it.
-    first build will exceed the daily open-meteo limit, but will save downloaded data -- run it again the next day to complete.
+        only for building our initial weather dataset, or i suppose updating it.
+        first build will exceed the daily open-meteo limit, but will save downloaded data -- run it again the next day to complete.
     """
     import argparse
-    from crashlens.data import RAW_COLLISIONS_PATH, clean_collisions, read_raw_collisions
+
+    from crashlens.data import (
+        RAW_COLLISIONS_PATH,
+        clean_collisions,
+        read_raw_collisions,
+    )
 
     ap = argparse.ArgumentParser(description=f"Build {BASELINE_PATH.name}")
     ap.add_argument("--crashes", default=RAW_COLLISIONS_PATH,
