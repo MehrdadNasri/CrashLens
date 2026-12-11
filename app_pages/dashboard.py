@@ -7,7 +7,7 @@ from src.crashlens.dashboard_ui import road_user_row
 from src.crashlens.dashboard_ui import severity_row
 from src.crashlens.dashboard_ui import time_row
 
-df = load_data("Seattle_Crashes_with_weather.zip")
+df = load_data("Data/Seattle_City_Crash_Data/Seattle_Crashes_with_weather.zip")
 
 ###
 
