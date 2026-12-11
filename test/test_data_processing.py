@@ -1,4 +1,4 @@
-from src.crashlens.data_processing import load_data
+from crashlens.data_processing import load_data
 
 def smoke_test():
     return
