@@ -1,7 +1,7 @@
 import pandas as pd
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path.cwd()
 
 def load_data(file_path):
     """ download a csv or zip file as a dataframe from the repository relative path """
