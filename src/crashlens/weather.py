@@ -76,10 +76,10 @@ def crash_times_utc(crashes):
 
 def _km(lat, lon):
     """
-        This function takes in lists of (lat/lon), and computes those from degrees to distance in km
+        This function takes in a PD series of (lat/lon), and computes those from degrees to distance in km
 
         PARAMETERS: lat (list), lon (list)
-        RETURNS:    a 2xn array, where n is the number of lats/lons, with the 'x' and 'y' coordinates converted into km,
+        RETURNS:    an nx2 array, where n is the number of lats/lons, with the 'x' and 'y' coordinates converted into km,
                     for distance-calculating purposes.
     """
     return np.column_stack([np.asarray(lon, float), np.asarray(lat, float)]) * KM_PER_DEG
@@ -90,7 +90,12 @@ def _km(lat, lon):
 
 
 def read_weather(*paths):
-    """read downloaded weather from the given files (default: baseline (in ~/Data), and local (if we've downloaded new weather data)); later files win."""
+    """
+        read downloaded weather from the given files (default: baseline (in ~/Data), and local (if we've downloaded new weather data)); later files win.
+
+        PARAMETERS: *paths (strings or path variables to weather data)
+        RETURNS:    a pandas df, with INCKEY as before for identifying crashes, date/time, lat/lon, closest UTC hour, weather values, and which model was used.
+    """
     paths = paths or (BASELINE_PATH, LOCAL_PATH)
     frames = [pd.read_csv(p, dtype={"INCKEY": "Int64", "INCDTTM": "string", "wx_source": "string", "wx_time_utc": "string"})
               for p in paths if Path(p).exists()]
@@ -102,7 +107,12 @@ def read_weather(*paths):
 
 
 def _up_to_date(crashes, weather):
-    """true if we got all weather from the CURRENT time/lat/lon. If those have been updated, false."""
+    """
+        true if we got all weather from the CURRENT time/lat/lon. If those have been updated, false.
+
+        PARAMETERS: crashes (df of our up-to-date crashes), weather (df of our existing weather data)
+        RETURNS: array of True/False values for each INCKEY, to see if that weather row's time/date/lat/lon are up to date with crashes.
+    """
     m = crashes[KEY_COLUMNS].merge(weather[KEY_COLUMNS], on="INCKEY", how="left",
                                    suffixes=("", "_wx"))
     same = m["INCDTTM"].fillna("").to_numpy(str) == m["INCDTTM_wx"].fillna("").to_numpy(str)
@@ -115,7 +125,7 @@ def _up_to_date(crashes, weather):
 
 _recent_calls = []   # count recent requests to stay below the limit.
 
-
+# AI assist to debug open-meteo download; kept exceeding limits, downloading from the wrong days/models.
 def fetch_open_meteo(model, lat, lon, start, end):
     """
     download hourly weather at points (lat, lon) from start to end ('YYYY-MM-DD').
