@@ -6,6 +6,7 @@ from crashlens.dashboard_ui import data_filter
 from crashlens.dashboard_ui import road_user_row
 from crashlens.dashboard_ui import severity_row
 from crashlens.dashboard_ui import time_row
+from crashlens.dashboard_ui import day_of_week_row
 
 from crashlens.dashboard_ui import route_overview
 from crashlens.dashboard_ui import temporal_interface
