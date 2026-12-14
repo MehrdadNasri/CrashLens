@@ -10,8 +10,9 @@ st.set_page_config(
 
 pg = st.navigation([
     st.Page("app_pages/home.py", title="Home"),
-    st.Page("app_pages/dashboard.py", title="Dashboard")
+    st.Page("app_pages/dashboard.py", title="Dashboard"),
+    st.Page("app_pages/heatmap_demo.py", title = "Heatmap"),
+    st.Page("app_pages/route_map_demo.py", title="Routemap")
 ])
 
 pg.run()
-

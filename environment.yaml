@@ -19,3 +19,4 @@ dependencies:
   - plotly>=6.0
   - pip:
       - streamlit-folium
+      - openrouteservice>=2.4.0

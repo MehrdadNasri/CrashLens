@@ -77,7 +77,7 @@ def prepare_collisions(raw_path=RAW_COLLISIONS_PATH, output_path=CLEANED_COLLISI
     if update_weather:
         weather.update_weather(df, target=weather.BASELINE_PATH,
                                baseline=weather.BASELINE_PATH,
-                               max_requests=None, verbose=True)
+                               max_requests=None)
 
 def load_collisions(path=CLEANED_COLLISIONS_PATH, add_weather=True):
     """Load the prepared collision dataset, optionally with weather data merged in."""

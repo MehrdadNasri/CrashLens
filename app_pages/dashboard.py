@@ -64,13 +64,15 @@ def filter_interface():
     st.divider()
     severity_state = severity_row()
     st.divider()
-    st.markdown("**Time of Day**")
+    day_of_week_state = day_of_week_row()
+    st.divider()
     time_state = time_row()
     #st.slider("",0,24,(9,17))
 
     return {
         "categorical": {"road_user": road_user_state,
-                        "severity": severity_state},
+                        "severity": severity_state,
+                        "day_of_week": day_of_week_state},
         "numeric": {"time": time_state}
         #"weather": weather_row(),
     }
