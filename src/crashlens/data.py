@@ -81,7 +81,7 @@ def prepare_collisions(raw_path=RAW_COLLISIONS_PATH, output_path=CLEANED_COLLISI
 
 def load_collisions(path=CLEANED_COLLISIONS_PATH, add_weather=True):
     """Load the prepared collision dataset, optionally with weather data merged in."""
-    df = pd.read_parquet(path)
+    df = pd.read_parquet(path,engine='pyarrow')
     if add_weather:
         return weather.add_weather(df)
     else:
