@@ -226,4 +226,82 @@ def compare_daily(routes_df, incidents_df):
 # Time of day collision trends 
 # def compare_hourly(routes_df, incidents_df):
 
-# Weather and environment trends
+### WEATHER & ENVIRONMENT TRENDS ###
+
+WET_THRESHOLD_IN = 0.01
+INJURY_SEVERITIES = ["Injury Collision", "Serious Injury Collision", "Fatal Collision"]
+
+PRECIP_LABELS = ["Dry (<0.01 in)", "Light (0.01-0.05 in)", "Moderate (0.05-0.10 in)", "Heavy (>=0.10 in)"]
+TEMP_LABELS = ["Freezing (<=32°F)", "Cold (32-40°F)", "Cool (40-55°F)", "Mild (55-70°F)", "Warm (>70°F)"]
+WIND_LABELS = ["Calm (gusts <15 kt)", "Breezy (15-25 kt)", "Windy (gusts >=25 kt)"]
+
+
+def add_weather_bins(incidents_df):
+    """TODO"""
+    df = incidents_df.copy()
+    df["precip_bin"] = pd.cut(df["precip"], [-np.inf, WET_THRESHOLD_IN, 0.05, 0.10, np.inf],
+                              labels=PRECIP_LABELS, right=False)
+    df["temp_bin"] = pd.cut(df["t2m"], [-np.inf, 32, 40, 55, 70, np.inf], labels=TEMP_LABELS)
+    df["wind_bin"] = pd.cut(df["gust"], [-np.inf, 15, 25, np.inf], labels=WIND_LABELS, right=False)
+    df["wet_recent"] = (df["precip_6h"] >= WET_THRESHOLD_IN).astype("boolean").where(df["precip_6h"].notna())
+    return df
+
+
+def compare_bins(routes_df, incidents_df, column, labels):
+    incidents = add_weather_bins(incidents_df).dropna(subset=[column])
+    incidents[column] = incidents[column].astype(str)
+    counts = compare_categories(routes_df, incidents, column)
+    return counts.reindex(columns=labels, fill_value=0)
+
+
+def compare_precipitation(routes_df, incidents_df):
+    return compare_bins(routes_df, incidents_df, "precip_bin", PRECIP_LABELS)
+
+
+def compare_temperature(routes_df, incidents_df):
+    return compare_bins(routes_df, incidents_df, "temp_bin", TEMP_LABELS)
+
+
+def compare_wind(routes_df, incidents_df):
+    return compare_bins(routes_df, incidents_df, "wind_bin", WIND_LABELS)
+
+
+def compare_wet_share(routes_df, incidents_df):
+    incidents = add_weather_bins(incidents_df).drop_duplicates(subset=["Route_ID", "Incident_ID"])
+    incidents = incidents.dropna(subset=["wet_recent"])
+    grouped = incidents.groupby("Route_ID")["wet_recent"]
+    summary = pd.DataFrame({"with_weather": grouped.size(), "wet_count": grouped.sum()})
+    summary = summary.reindex(routes_df["Route_ID"], fill_value=0).astype(int)
+    summary["wet_share"] = summary["wet_count"] / summary["with_weather"].replace(0, np.nan)
+    return summary
+
+
+def compare_injury_rate_by_wetness(routes_df, incidents_df):
+    incidents = add_weather_bins(incidents_df).drop_duplicates(subset=["Route_ID", "Incident_ID"])
+    incidents = incidents.dropna(subset=["wet_recent"])
+    incidents["injury"] = incidents["SEVERITYDESC"].isin(INJURY_SEVERITIES)
+    incidents["condition"] = np.where(incidents["wet_recent"].astype(bool), "wet", "dry")
+
+    grouped = incidents.groupby(["Route_ID", "condition"])["injury"]
+    counts = grouped.size().unstack(fill_value=0).reindex(columns=["dry", "wet"], fill_value=0)
+    rates = grouped.mean().unstack().reindex(columns=["dry", "wet"])
+
+    result = pd.DataFrame({
+        "dry_count": counts["dry"], "dry_injury_rate": rates["dry"],
+        "wet_count": counts["wet"], "wet_injury_rate": rates["wet"]})
+    result = result.reindex(routes_df["Route_ID"])
+    result[["dry_count", "wet_count"]] = result[["dry_count", "wet_count"]].fillna(0).astype(int)
+    return result
+
+
+def weather_coverage(routes_df, incidents_df):
+    incidents = incidents_df.drop_duplicates(subset=["Route_ID", "Incident_ID"])
+    grouped = incidents.assign(missing=incidents["t2m"].isna()).groupby("Route_ID")["missing"]
+    coverage = pd.DataFrame({"collisions": grouped.size(), "missing_weather": grouped.sum()})
+    return coverage.reindex(routes_df["Route_ID"], fill_value=0).astype(int)
+
+
+### Ped & Cyclist collisions ### 
+
+
+### Collision hot spots ### 
