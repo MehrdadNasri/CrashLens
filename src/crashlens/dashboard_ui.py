@@ -196,7 +196,7 @@ def weather_interface(routes_df, incidents_df, route_colors):
     wet = ar.compare_wet_share(routes_df, incidents_df)
     columns = st.columns(len(wet))
     for col, (route, row) in zip(columns, wet.iterrows()):
-        with col:
+        with col:  # noqa: SIM117 --> Ruff style suggestion? !NS
             with st.container(border=True):
                 st.markdown(f"**Route {route}**")
                 if pd.isna(row["wet_share"]):
