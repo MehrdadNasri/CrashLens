@@ -1,19 +1,19 @@
 import streamlit as st
 from pathlib import Path
 
-from src.crashlens.data import load_collisions
-from src.crashlens.dashboard_ui import data_filter
-from src.crashlens.dashboard_ui import road_user_row
-from src.crashlens.dashboard_ui import severity_row
-from src.crashlens.dashboard_ui import time_row
+from crashlens.data import load_collisions
+from crashlens.dashboard_ui import data_filter
+from crashlens.dashboard_ui import road_user_row
+from crashlens.dashboard_ui import severity_row
+from crashlens.dashboard_ui import time_row
 
-from src.crashlens.dashboard_ui import route_overview
-from src.crashlens.dashboard_ui import temporal_interface
-from src.crashlens.dashboard_ui import severity_interface
-from src.crashlens.dashboard_ui import weather_interface
+from crashlens.dashboard_ui import route_overview
+from crashlens.dashboard_ui import temporal_interface
+from crashlens.dashboard_ui import severity_interface
+from crashlens.dashboard_ui import weather_interface
 
-from src.crashlens import analyzing_routes as ar
-from src.crashlens import visualizing_route_stats as vr 
+from crashlens import analyzing_routes as ar
+from crashlens import visualizing_route_stats as vr 
 
 
 df = load_collisions()

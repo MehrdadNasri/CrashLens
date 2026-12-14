@@ -3,8 +3,8 @@ import pandas as pd
 import warnings
 
 import calendar
-from src.crashlens import analyzing_routes as ar
-from src.crashlens import visualizing_route_stats as vr
+from crashlens import analyzing_routes as ar
+from crashlens import visualizing_route_stats as vr
 
 def road_user_row():
     with st.container(horizontal = True):
