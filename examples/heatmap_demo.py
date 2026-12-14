@@ -2,7 +2,7 @@ import streamlit as st
 from crashlens.data import load_collisions
 from crashlens.geoprocessing import filter_collisions
 from crashlens.crash_popups import prepare_popup_data
-from crashlens.geovisualization import create_collision_map
+from crashlens.geovisualization import create_collision_heatmap
 
 st.set_page_config(page_title="CrashLens", layout="wide")
 st.markdown(
@@ -28,7 +28,7 @@ def get_map_html(mode):
     filtered = filter_collisions(df, mode)
     popup_data = prepare_popup_data(filtered)
     coordinates = filtered[["latitude", "longitude"]]
-    m = create_collision_map(coordinates, popup_data=popup_data)
+    m = create_collision_heatmap(coordinates, popup_data=popup_data)
     html = m.get_root().render()
 
     return html, len(filtered)
