@@ -1,7 +1,7 @@
 import streamlit as st
 from pathlib import Path
 
-from src.crashlens.data_processing import load_data
+from src.crashlens.data import load_collisions
 from src.crashlens.dashboard_ui import data_filter
 from src.crashlens.dashboard_ui import road_user_row
 from src.crashlens.dashboard_ui import severity_row
@@ -14,7 +14,8 @@ from src.crashlens.dashboard_ui import severity_interface
 from src.crashlens import analyzing_routes as ar
 from src.crashlens import visualizing_route_stats as vr 
 
-df = load_data("Seattle_Crashes_with_weather.zip")
+
+df = load_collisions()
 
 
 ##### REMOVE THE FOLLOWING CODE ONCE GET THE ROUTE ID INFORMATION #####
@@ -35,7 +36,7 @@ routes_df = pd.DataFrame({
 
 #this randomly selects 500 collisions from the incidents_df and assigning some collisiosn to the 3 routes 
 incidents_df = incidents_df.sample(n=500, random_state=42).copy()
-incidents_df = incidents_df.rename(columns={"INCKEY": "Incident_ID", "x": "lon", "y": "lat"})
+incidents_df = incidents_df.rename(columns={"INCKEY": "Incident_ID", "longitude": "lon", "latitude": "lat"})
 incidents_df["Route_ID"] = random_number_generator.choice(routes, size=len(incidents_df), p=[0.5, 0.3, 0.2])
 incidents_df = incidents_df.reset_index(drop=True)
 
