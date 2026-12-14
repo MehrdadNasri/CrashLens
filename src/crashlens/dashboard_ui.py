@@ -188,3 +188,36 @@ def temporal_interface(routes_df, incidents_df, route_colors):
     display_specified_figure(monthly_fig, "monthly_trends")
     display_specified_figure(seasonal_fig, "seasonal_trends")
     display_specified_figure(daily_fig, "daily_trends")
+
+def weather_interface(routes_df, incidents_df, route_colors):
+
+    st.subheader("Weather Conditions")
+
+    wet = ar.compare_wet_share(routes_df, incidents_df)
+    columns = st.columns(len(wet))
+    for col, (route, row) in zip(columns, wet.iterrows()):
+        with col:
+            with st.container(border=True):
+                st.markdown(f"**Route {route}**")
+                if pd.isna(row["wet_share"]):
+                    st.metric("Crashes after recent rain", "—")
+                    continue
+                st.metric("Crashes after recent rain", f"{row['wet_share']:.0%}")
+                st.caption(f"{int(row['wet_count'])} of {int(row['with_weather'])} collisions")
+
+    precip_fig = vr.plot_precipitation(ar.compare_precipitation(routes_df, incidents_df), route_colors)
+    temp_fig = vr.plot_temperature(ar.compare_temperature(routes_df, incidents_df), route_colors)
+    wind_fig = vr.plot_wind(ar.compare_wind(routes_df, incidents_df), route_colors)
+    injury_fig = vr.plot_injury_rate_by_wetness(
+        ar.compare_injury_rate_by_wetness(routes_df, incidents_df), route_colors)
+
+    display_specified_figure(injury_fig, "injury_rate_by_wetness")
+    display_specified_figure(precip_fig, "precipitation")
+    display_specified_figure(temp_fig, "temperature")
+    display_specified_figure(wind_fig, "wind")
+
+    coverage = ar.weather_coverage(routes_df, incidents_df)
+    missing, total = int(coverage["missing_weather"].sum()), int(coverage["collisions"].sum())
+    if missing:
+        st.caption(f"{missing} of {total} collisions have no weather data (usually no recorded "
+                   "crash time) and are left out of these charts.")

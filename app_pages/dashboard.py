@@ -10,6 +10,7 @@ from src.crashlens.dashboard_ui import time_row
 from src.crashlens.dashboard_ui import route_overview
 from src.crashlens.dashboard_ui import temporal_interface
 from src.crashlens.dashboard_ui import severity_interface
+from src.crashlens.dashboard_ui import weather_interface
 
 from src.crashlens import analyzing_routes as ar
 from src.crashlens import visualizing_route_stats as vr 
@@ -87,15 +88,19 @@ def show_visualizations(routes_df, incidents_df):
         st.info("No collisions match the selected filters.")
     st.divider()
 
-    severity_tab, temporal_tab= st.tabs([
+    severity_tab, temporal_tab, weather_tab = st.tabs([
         "Severity and Casualties",
-        "Temporal Trends"])
+        "Temporal Trends",
+        "Weather"])
 
     with severity_tab:
         severity_interface(routes_df, incidents_df, route_colors)
 
     with temporal_tab:
         temporal_interface(routes_df,incidents_df, route_colors)
+
+    with weather_tab:
+        weather_interface(routes_df, incidents_df, route_colors)
 
     with st.expander("View Downloadable Collision Data"):
         show_collision_data(incidents_df)
