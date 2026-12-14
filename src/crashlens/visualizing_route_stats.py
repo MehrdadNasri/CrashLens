@@ -187,3 +187,58 @@ def plot_daily_trends(daily_trends, route_colors):
     fig.update_yaxes(title_text="Number of collisions")
     return format_figure(fig)
 
+
+
+### WEATHER FIGURES ###
+def plot_weather_bins(counts, route_colors, title, axis_label):
+
+    if counts.empty or counts.to_numpy().sum() == 0:
+        return None
+    data = counts.T.copy()
+    data.columns = data.columns.astype(str)
+    data.columns.name = "Route"
+    data.index.name = axis_label
+
+    fig = px.bar(data, color_discrete_map=route_colors, title=title, barmode="group")
+
+    fig.update_xaxes(title_text=axis_label, categoryorder="array", categoryarray=data.index.tolist())
+    fig.update_yaxes(title_text="Number of collisions")
+    return format_figure(fig)
+
+
+def plot_precipitation(precip_counts, route_colors):
+    return plot_weather_bins(precip_counts, route_colors,
+                             "Collisions by Precipitation (hour before crash)", "Precipitation")
+
+
+def plot_temperature(temp_counts, route_colors):
+    return plot_weather_bins(temp_counts, route_colors, "Collisions by Temperature", "Temperature")
+
+
+def plot_wind(wind_counts, route_colors):
+    return plot_weather_bins(wind_counts, route_colors, "Collisions by Wind Gusts", "Wind gusts")
+
+
+def plot_injury_rate_by_wetness(injury_rates, route_colors):
+
+    if injury_rates.empty or injury_rates[["dry_count", "wet_count"]].to_numpy().sum() == 0:
+        return None
+
+    rows = []
+    for route, row in injury_rates.iterrows():
+        for condition in ["dry", "wet"]:
+            rows.append({"Route": str(route),
+                         "Condition": "Dry" if condition == "dry" else "Recent rain",
+                         "Injury rate": row[f"{condition}_injury_rate"],
+                         "Collisions": int(row[f"{condition}_count"])})
+    data = pd.DataFrame(rows)
+    data["label"] = "n=" + data["Collisions"].astype(str)
+
+    fig = px.bar(data, x="Condition", y="Injury rate", color="Route", color_discrete_map=route_colors,
+                 barmode="group", text="label", hover_data={"Collisions": True, "label": False},
+                 title="Share of Collisions with an Injury or Worse: Dry vs Recent Rain")
+
+    fig.update_traces(textposition="outside")
+    fig.update_xaxes(title_text="Pavement (rain >= 0.01 in within 6 hours)")
+    fig.update_yaxes(title_text="Injury or worse", tickformat=".0%")
+    return format_figure(fig)

@@ -1,6 +1,6 @@
 import pandas as pd
 import pytest
-from src.crashlens.dashboard_ui import data_filter
+from crashlens.dashboard_ui import data_filter
 from itertools import combinations_with_replacement
 
 def sample_df():

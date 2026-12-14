@@ -1,20 +1,22 @@
 import streamlit as st
 from pathlib import Path
 
-from src.crashlens.data_processing import load_data
-from src.crashlens.dashboard_ui import data_filter
-from src.crashlens.dashboard_ui import road_user_row
-from src.crashlens.dashboard_ui import severity_row
-from src.crashlens.dashboard_ui import time_row
+from crashlens.data import load_collisions
+from crashlens.dashboard_ui import data_filter
+from crashlens.dashboard_ui import road_user_row
+from crashlens.dashboard_ui import severity_row
+from crashlens.dashboard_ui import time_row
 
-from src.crashlens.dashboard_ui import route_overview
-from src.crashlens.dashboard_ui import temporal_interface
-from src.crashlens.dashboard_ui import severity_interface
+from crashlens.dashboard_ui import route_overview
+from crashlens.dashboard_ui import temporal_interface
+from crashlens.dashboard_ui import severity_interface
+from crashlens.dashboard_ui import weather_interface
 
-from src.crashlens import analyzing_routes as ar
-from src.crashlens import visualizing_route_stats as vr 
+from crashlens import analyzing_routes as ar
+from crashlens import visualizing_route_stats as vr 
 
-df = load_data("Seattle_Crashes_with_weather.zip")
+
+df = load_collisions()
 
 
 ##### REMOVE THE FOLLOWING CODE ONCE GET THE ROUTE ID INFORMATION #####
@@ -35,7 +37,7 @@ routes_df = pd.DataFrame({
 
 #this randomly selects 500 collisions from the incidents_df and assigning some collisiosn to the 3 routes 
 incidents_df = incidents_df.sample(n=500, random_state=42).copy()
-incidents_df = incidents_df.rename(columns={"INCKEY": "Incident_ID", "x": "lon", "y": "lat"})
+incidents_df = incidents_df.rename(columns={"INCKEY": "Incident_ID", "longitude": "lon", "latitude": "lat"})
 incidents_df["Route_ID"] = random_number_generator.choice(routes, size=len(incidents_df), p=[0.5, 0.3, 0.2])
 incidents_df = incidents_df.reset_index(drop=True)
 
@@ -86,15 +88,19 @@ def show_visualizations(routes_df, incidents_df):
         st.info("No collisions match the selected filters.")
     st.divider()
 
-    severity_tab, temporal_tab= st.tabs([
+    severity_tab, temporal_tab, weather_tab = st.tabs([
         "Severity and Casualties",
-        "Temporal Trends"])
+        "Temporal Trends",
+        "Weather"])
 
     with severity_tab:
         severity_interface(routes_df, incidents_df, route_colors)
 
     with temporal_tab:
         temporal_interface(routes_df,incidents_df, route_colors)
+
+    with weather_tab:
+        weather_interface(routes_df, incidents_df, route_colors)
 
     with st.expander("View Downloadable Collision Data"):
         show_collision_data(incidents_df)
