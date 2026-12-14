@@ -4,7 +4,7 @@ from pyproj import Transformer
 from crashlens import weather
 
 SEATTLE_COLLISIONS_URL = "https://data-seattlecitygis.opendata.arcgis.com/api/download/v1/items/5b98ff2b96b34af5b1e774cd9ec1f202/csv?layers=0"
-DATA_DIR = Path(__file__).resolve().parents[2] / "Data" / "Seattle_City_Crash_Data"
+DATA_DIR = Path(__file__).resolve().parents[1] / "Data" / "Seattle_City_Crash_Data"
 RAW_COLLISIONS_PATH = DATA_DIR / "SDOT_Collisions_All_Years_1_219605877446562784.zip"
 CLEANED_COLLISIONS_PATH = DATA_DIR / "Seattle_Crashes_Cleaned.parquet"
 
