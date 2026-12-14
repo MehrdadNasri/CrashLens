@@ -4,4 +4,4 @@ numpy
 streamlit-folium
 pytest
 plotly
-.
+-e .
