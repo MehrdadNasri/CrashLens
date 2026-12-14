@@ -5,4 +5,4 @@ streamlit-folium
 pytest
 plotly
 pyarrow
-.
+-e .
