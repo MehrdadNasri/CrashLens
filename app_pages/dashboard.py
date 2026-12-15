@@ -3,7 +3,6 @@ from streamlit_adjustable_columns import adjustable_columns
 from pathlib import Path
 
 from crashlens.data import load_collisions
-
 from crashlens.route_ui import route_map_interface
 
 from crashlens.dashboard_ui import data_filter
@@ -19,35 +18,10 @@ from crashlens.dashboard_ui import weather_interface
 
 from crashlens import analyzing_routes as ar
 from crashlens import visualizing_route_stats as vr 
+from crashlens.geoprocessing import join_routes_to_crashes
 
 
 df = load_collisions()
-
-
-##### REMOVE THE FOLLOWING CODE ONCE GET THE ROUTE ID INFORMATION #####
-# The following code creates temporary route IDs and randomly assigns them to crashes in the dataset
-import numpy as np
-import pandas as pd 
-
-incidents_df = df.copy()
-random_number_generator = np.random.default_rng(42)
-routes = ["A", "B", "C"]
-
-#creating a temporary routes_df 
-routes_df = pd.DataFrame({
-    "Route_ID": routes,
-    "Distance": random_number_generator.uniform(3, 6, size=len(routes)).round(2),
-    "estimated time": random_number_generator.integers(15, 30, size=len(routes))
-})
-
-#this randomly selects 500 collisions from the incidents_df and assigning some collisiosn to the 3 routes 
-incidents_df = incidents_df.sample(n=500, random_state=42).copy()
-incidents_df = incidents_df.rename(columns={"INCKEY": "Incident_ID", "longitude": "lon", "latitude": "lat"})
-incidents_df["Route_ID"] = random_number_generator.choice(routes, size=len(incidents_df), p=[0.5, 0.3, 0.2])
-incidents_df = incidents_df.reset_index(drop=True)
-
-##### END OF TEMPORARY CODE TO REMOVE/REPLACE ##### 
-
 
 st.set_page_config(layout="wide")
 
@@ -62,6 +36,18 @@ def route_map():
 
     if routes is not None:
         st.dataframe(routes.drop(columns="geometry"))
+        
+    return routes    
+
+def prepare_route_data(df, routes_gdf):
+    """Creates a routes_df from the routes that a user selects
+    and translates meters to miles and seconds to minutes"""
+    routes_df = routes_gdf.drop(columns="geometry").copy()
+    routes_df["distance_mi"] = routes_df["distance_m"] / 1609.344
+    routes_df["duration_min"] = (routes_df["duration_s"] / 60).round(1)
+    incidents_df = join_routes_to_crashes(df, routes_gdf, buffer_m=25)
+
+    return routes_df, incidents_df
 
 #This function would be changed to show the Route Selection on a map (Miguel)
 def show_collision_data(incidents_df):
@@ -130,10 +116,16 @@ if st.session_state.clicked:
             filter_state = filter_interface()
     
     with left_col:
-        filtered_df = data_filter(incidents_df, filter_state)
-        route_map()
+        routes_gdf = route_map()
 
-        show_visualizations(routes_df, filtered_df)
+        if routes_gdf is None or routes_gdf.empty:
+            st.info("Please select an origin and destination.")
+
+        else:
+            routes_df, incidents_df = prepare_route_data(df, routes_gdf)
+            filtered_df = data_filter(incidents_df, filter_state)
+
+            show_visualizations(routes_df, filtered_df)
 
 else:
     route_map()

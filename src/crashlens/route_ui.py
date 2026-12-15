@@ -104,8 +104,8 @@ def route_map_interface(api_key, height=600):
     route_colors = {}
 
     if routes is not None:
-        # route color function from visualizing_route_stats.py() where they use Route_ID
-        route_colors = get_route_colors(routes.rename(columns={"route_id": "Route_ID"}))
+        # route color function from visualizing_route_stats.py()
+        route_colors = get_route_colors(routes)
 
     # Create base CARTO map
     m = create_base_map()

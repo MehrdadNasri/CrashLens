@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 # ------ Brainstorming (remove this later) ------- 
-# * total distance -- miles and m/km ?
+# * total distance_m -- miles and m/km ?
 # * Temporal trends -- season, month, year, day of week, time of day
 # * collisions along route 
 # * weather -- rain, sunny, etc. 
@@ -14,27 +14,27 @@ def compare_routes(routes_df, incidents_df):
     """
     Calculates collision statistics for each route selected. Summarizes 
     the number of unique collisions along a route as well as the number of
-    collisions per unit distance for each route.
+    collisions per unit distance_m for each route.
 
     Parameters
     ----------
     routes_df: pandas.DataFrame
-        DataFrame containing route information, including Route_ID, estimated travel time, and distance of route
+        DataFrame containing route information, including route_id, estimated travel time, and distance_m of route
     incidents_df: pandas.DataFrame
-        DataFrame containing collision information, including Route_ID and Incident_ID.
+        DataFrame containing collision information, including route_id and INCKEY.
 
     Returns
     -------
     pandas.DataFrame
         Copy of routes_df with two additional columns:
         - collision_count: Number of unique collisions per route
-        - collisions_per_distance: Number of collisions divided by the route distance
+        - collisions_per_distance_m: Number of collisions divided by the route distance_m
 
-    """
+    """ 
     summary = routes_df.copy()
-    counts = incidents_df.groupby("Route_ID")["Incident_ID"].nunique()
-    summary["collision_count"] = (summary["Route_ID"].map(counts).fillna(0).astype(int))
-    summary["collisions_per_distance"] = (summary["collision_count"] / summary["Distance"].replace(0, np.nan))
+    counts = incidents_df.groupby("route_id")["INCKEY"].nunique()
+    summary["collision_count"] = (summary["route_id"].map(counts).fillna(0).astype(int))
+    summary["collisions_per_distance_mi"] = (summary["collision_count"] / summary["distance_mi"].replace(0, np.nan))
     return summary
 
 def compare_categories(routes_df, incidents_df, category):
@@ -46,21 +46,21 @@ def compare_categories(routes_df, incidents_df, category):
     Parameters
     ----------
     routes_df: pandas.DataFrame
-        DataFrame containing route information, including Route_ID, estimated travel time, and distance of route
+        DataFrame containing route information, including route_id, estimated travel time, and distance_m of route
     incidents_df: pandas.DataFrame
-        DataFrame containing collision information, including Route_ID and Incident_ID
+        DataFrame containing collision information, including route_id and INCKEY
     category: str
         Name of the column in incidents_df used to categorize collisions
 
     Returns
     -------
     pandas.DataFrame
-        Collision counts with Route_ID as the index and values of the specified category as columns
+        Collision counts with route_id as the index and values of the specified category as columns
 
     """
-    incidents = incidents_df.drop_duplicates(subset=["Route_ID", "Incident_ID"]).copy()
-    counts = pd.crosstab(incidents["Route_ID"], incidents[category]) #pd.crosstab automatically computes a frequency table
-    counts = counts.reindex(routes_df["Route_ID"], fill_value=0)
+    incidents = incidents_df.drop_duplicates(subset=["route_id", "INCKEY"]).copy()
+    counts = pd.crosstab(incidents["route_id"], incidents[category]) #pd.crosstab automatically computes a frequency table
+    counts = counts.reindex(routes_df["route_id"], fill_value=0)
     return counts
 
 
@@ -71,14 +71,14 @@ def compare_severity(routes_df, incidents_df):
     Parameters
     ----------
     routes_df: pandas.DataFrame
-        DataFrame containing route information, including Route_ID, estimated travel time, and distance of route
+        DataFrame containing route information, including route_id, estimated travel time, and distance_m of route
     incidents_df: pandas.DataFrame
-        DataFrame containing collision information, including Route_ID, Incident_ID, and SEVERITYDESC
+        DataFrame containing collision information, including route_id, INCKEY, and SEVERITYDESC
 
     Returns
     -------
     pandas.DataFrame
-        Collision counts with Route_ID as the index and collision severity categories as columns
+        Collision counts with route_id as the index and collision severity categories as columns
     """
     return compare_categories(routes_df, incidents_df, "SEVERITYDESC")
 
@@ -90,22 +90,22 @@ def compare_casualties(routes_df, incidents_df):
     Parameters
     ----------
     routes_df: pandas.DataFrame
-        DataFrame containing route information, including Route_ID, estimated travel time, and distance of route
+        DataFrame containing route information, including route_id, estimated travel time, and distance_m of route
     incidents_df: pandas.DataFrame
-        DataFrame containing collision information, including Route_ID, Incident_ID, INJURIES, SERIOUSINJURIES,
+        DataFrame containing collision information, including route_id, INCKEY, INJURIES, SERIOUSINJURIES,
         and FATALITIES
 
     Returns
     -------
     pandas.DataFrame
-        Total casualty counts with Route_ID as the index and INJURIES, SERIOUSINJURIES, and FATALITIES as columns
+        Total casualty counts with route_id as the index and INJURIES, SERIOUSINJURIES, and FATALITIES as columns
     """
     
     columns = ["INJURIES", "SERIOUSINJURIES", "FATALITIES"]
-    incidents = incidents_df.drop_duplicates(subset=["Route_ID", "Incident_ID"]).copy()
+    incidents = incidents_df.drop_duplicates(subset=["route_id", "INCKEY"]).copy()
 
-    casualties = incidents.groupby("Route_ID")[columns].sum(min_count=1)
-    casualties = casualties.reindex(routes_df["Route_ID"], fill_value=0)
+    casualties = incidents.groupby("route_id")[columns].sum(min_count=1)
+    casualties = casualties.reindex(routes_df["route_id"], fill_value=0)
 
     return casualties
 
@@ -116,14 +116,14 @@ def compare_annual(routes_df, incidents_df):
     Parameters
     ----------
     routes_df: pandas.DataFrame
-            DataFrame containing route information, including Route_ID, estimated travel time, and distance of route
+            DataFrame containing route information, including route_id, estimated travel time, and distance_m of route
     incidents_df: pandas.DataFrame
-            DataFrame containing collision information, including Route_ID, Incident_ID, and crash_date
+            DataFrame containing collision information, including route_id, INCKEY, and crash_date
 
     Returns
     -------
     pandas.DataFrame
-        Annual collision counts with Route_ID as the index and observed calendar years as columns in ascending order.
+        Annual collision counts with route_id as the index and observed calendar years as columns in ascending order.
     """
 
     incidents = incidents_df.copy()
@@ -140,14 +140,14 @@ def compare_monthly(routes_df, incidents_df):
      Parameters
     ----------
     routes_df: pandas.DataFrame
-            DataFrame containing route information, including Route_ID, estimated travel time, and distance of route
+            DataFrame containing route information, including route_id, estimated travel time, and distance_m of route
     incidents_df: pandas.DataFrame
-           DataFrame containing collision information, including Route_ID, Incident_ID, and crash_date
+           DataFrame containing collision information, including route_id, INCKEY, and crash_date
     
     Returns
     -------
     pandas.DataFrame
-        Annual collision counts with Route_ID as the index and months as integers as columns, ex:
+        Annual collision counts with route_id as the index and months as integers as columns, ex:
         (January = 1, December =12)
     """
 
@@ -167,14 +167,14 @@ def compare_seasonal(routes_df, incidents_df):
     Parameters
     ----------
     routes_df: pandas.DataFrame
-            DataFrame containing route information, including Route_ID, estimated travel time, and distance of route
+            DataFrame containing route information, including route_id, estimated travel time, and distance_m of route
         incidents_df: pandas.DataFrame
-           DataFrame containing collision information, including Route_ID, Incident_ID, and crash_date
+           DataFrame containing collision information, including route_id, INCKEY, and crash_date
     
     Returns
     -------
     pandas.DataFrame
-        Seasonal collision counts with Route_ID as the index and Winter, Spring, Summer, and Fall as columns
+        Seasonal collision counts with route_id as the index and Winter, Spring, Summer, and Fall as columns
 
     Notes
     -----
@@ -204,15 +204,15 @@ def compare_daily(routes_df, incidents_df):
     Parameters
     ----------
     routes_df: pandas.DataFrame
-            DataFrame containing route information, including Route_ID, estimated travel time, and distance of route
+            DataFrame containing route information, including route_id, estimated travel time, and distance_m of route
         incidents_df: pandas.DataFrame
-           DataFrame containing collision information, including Route_ID, Incident_ID, and crash_day. 
+           DataFrame containing collision information, including route_id, INCKEY, and crash_day. 
            The crash_day column must contain the full weekday name for each day.    
 
     Returns
     -------
     pandas.DataFrame
-        Collision counts with Route_ID as the index and days of the week from Monday through Sunday as columns.
+        Collision counts with route_id as the index and days of the week from Monday through Sunday as columns.
 
     """
 
@@ -267,38 +267,38 @@ def compare_wind(routes_df, incidents_df):
 
 
 def compare_wet_share(routes_df, incidents_df):
-    incidents = add_weather_bins(incidents_df).drop_duplicates(subset=["Route_ID", "Incident_ID"])
+    incidents = add_weather_bins(incidents_df).drop_duplicates(subset=["route_id", "INCKEY"])
     incidents = incidents.dropna(subset=["wet_recent"])
-    grouped = incidents.groupby("Route_ID")["wet_recent"]
+    grouped = incidents.groupby("route_id")["wet_recent"]
     summary = pd.DataFrame({"with_weather": grouped.size(), "wet_count": grouped.sum()})
-    summary = summary.reindex(routes_df["Route_ID"], fill_value=0).astype(int)
+    summary = summary.reindex(routes_df["route_id"], fill_value=0).astype(int)
     summary["wet_share"] = summary["wet_count"] / summary["with_weather"].replace(0, np.nan)
     return summary
 
 
 def compare_injury_rate_by_wetness(routes_df, incidents_df):
-    incidents = add_weather_bins(incidents_df).drop_duplicates(subset=["Route_ID", "Incident_ID"])
+    incidents = add_weather_bins(incidents_df).drop_duplicates(subset=["route_id", "INCKEY"])
     incidents = incidents.dropna(subset=["wet_recent"])
     incidents["injury"] = incidents["SEVERITYDESC"].isin(INJURY_SEVERITIES)
     incidents["condition"] = np.where(incidents["wet_recent"].astype(bool), "wet", "dry")
 
-    grouped = incidents.groupby(["Route_ID", "condition"])["injury"]
+    grouped = incidents.groupby(["route_id", "condition"])["injury"]
     counts = grouped.size().unstack(fill_value=0).reindex(columns=["dry", "wet"], fill_value=0)
     rates = grouped.mean().unstack().reindex(columns=["dry", "wet"])
 
     result = pd.DataFrame({
         "dry_count": counts["dry"], "dry_injury_rate": rates["dry"],
         "wet_count": counts["wet"], "wet_injury_rate": rates["wet"]})
-    result = result.reindex(routes_df["Route_ID"])
+    result = result.reindex(routes_df["route_id"])
     result[["dry_count", "wet_count"]] = result[["dry_count", "wet_count"]].fillna(0).astype(int)
     return result
 
 
 def weather_coverage(routes_df, incidents_df):
-    incidents = incidents_df.drop_duplicates(subset=["Route_ID", "Incident_ID"])
-    grouped = incidents.assign(missing=incidents["t2m"].isna()).groupby("Route_ID")["missing"]
+    incidents = incidents_df.drop_duplicates(subset=["route_id", "INCKEY"])
+    grouped = incidents.assign(missing=incidents["t2m"].isna()).groupby("route_id")["missing"]
     coverage = pd.DataFrame({"collisions": grouped.size(), "missing_weather": grouped.sum()})
-    return coverage.reindex(routes_df["Route_ID"], fill_value=0).astype(int)
+    return coverage.reindex(routes_df["route_id"], fill_value=0).astype(int)
 
 
 ### Ped & Cyclist collisions ### 

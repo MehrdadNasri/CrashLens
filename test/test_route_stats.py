@@ -8,9 +8,9 @@ routes = ["A", "B"]
 def make_sample_routes_df(routes):
     """Making a sample Routes dataframe with the 2 route ID's, a distance, and an estimated time"""
     routes_df = pd.DataFrame({
-        "Route_ID": routes,
-        "Distance": [5.32, 4.32],
-        "estimated time": [16, 25]})
+        "route_id": routes,
+        "distance_mi": [5.32, 4.32],
+        "duration_min": [16, 25]})
     return routes_df
 
 def make_incidents_along_routes_df():
@@ -18,9 +18,9 @@ def make_incidents_along_routes_df():
     Even though some rows are not used in the tests so far, they are kept for future testing purposes
       when we implement more functions. """
     incidents_df = pd.DataFrame({
-        "Incident_ID": [1177, 44400, 374489, 384757, 44200, 31800],
-        "lon": [-122.334, -122.345, -122.383, -122.304, -122.331, -122.313],
-        "lat": [47.611, 47.734, 47.560, 47.644, 47.618, 47.658],
+        "INCKEY": [1177, 44400, 374489, 384757, 44200, 31800],
+        "longitude": [-122.334, -122.345, -122.383, -122.304, -122.331, -122.313],
+        "latitutde": [47.611, 47.734, 47.560, 47.644, 47.618, 47.658],
         "crash_date": ["2013-03-30", "2005-12-21", "2024-09-03", "2025-02-22", "2005-08-03", "2004-02-17"],
         "crash_time": ["3:23:00 PM", "8:59:00 PM", "11:40:00 AM", "6:23:00 PM", None, "4:21:00 PM"],
         "crash_day": ["Saturday", "Wednesday", "Tuesday", "Saturday", "Wednesday", "Tuesday"],
@@ -42,7 +42,7 @@ def make_incidents_along_routes_df():
         "rh": [np.nan, 92.77, 77.97, 96.37, np.nan, 83],
         "spd": [6, 1, 0, 10, np.nan, 1],
         "pcp6": [0, 0, 0, 230, np.nan, 10],
-        "Route_ID": ["A", "A","B","A","B", "B"]
+        "route_id": ["A", "A","B","A","B", "B"]
     })
     return incidents_df
 
@@ -71,7 +71,7 @@ def test_oneshot_compare_routes():
     incidents_df = make_incidents_along_routes_df()
     summary = ar.compare_routes(routes_df, incidents_df)
     assert summary['collision_count'].tolist() == [3,3]
-    assert summary['collisions_per_distance'].tolist() == [3/5.32, 3/4.32]
+    assert summary['collisions_per_distance_mi'].tolist() == [3/5.32, 3/4.32]
     return 
 
 
@@ -79,16 +79,16 @@ def test_edge_compare_routes():
     """ This edge case is testing if a route doesn't have any collisions, 
     will the function correctly assign 0 to the collision count? And will the collisions per distance also be 0?
     
-    We set all the Route_ID's to along Route A so that Route B does not have any collisions. 
+    We set all the route_id's to along Route A so that Route B does not have any collisions. 
     """
 
     routes_df = make_sample_routes_df(routes)
     incidents_df = make_incidents_along_routes_df()
 
-    incidents_df = incidents_df[incidents_df["Route_ID"] == "A"]
+    incidents_df = incidents_df[incidents_df["route_id"] == "A"]
     summary = ar.compare_routes(routes_df, incidents_df)
     assert summary["collision_count"].tolist() == [3, 0]
-    assert summary["collisions_per_distance"].tolist() == pytest.approx([3 / 5.32, 0])
+    assert summary["collisions_per_distance_mi"].tolist() == pytest.approx([3 / 5.32, 0])
     return
 
 
@@ -104,11 +104,11 @@ def test_pattern_collision_count():
         first_comparison = ar.compare_routes(routes_df , incidents_df)
 
         incidents_df = pd.concat([incidents_df] *  multiplier, ignore_index = True)
-        incidents_df["Incident_ID"] = np.arange(len( incidents_df))
+        incidents_df["INCKEY"] = np.arange(len( incidents_df))
         multiplied_comparison = ar.compare_routes(routes_df, incidents_df)
 
         assert np.allclose(multiplied_comparison["collision_count"], first_comparison["collision_count"] * multiplier)
-        assert np.allclose(multiplied_comparison["collisions_per_distance"], first_comparison["collisions_per_distance"] * multiplier)
+        assert np.allclose(multiplied_comparison["collisions_per_distance_mi"], first_comparison["collisions_per_distance_mi"] * multiplier)
         
         return
 
