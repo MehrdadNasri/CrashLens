@@ -8,7 +8,7 @@ def get_route_colors(routes_df):
     """TODO"""
     colors = ['#1f77b4', '#ff7f0e',  "#5ace5a", "#cb97e9"]
     route_colors = {}
-    for i, route in enumerate(routes_df["Route_ID"]):
+    for i, route in enumerate(routes_df["route_id"]):
         route_colors[str(route)] = colors[i % len(colors)]
     return route_colors
 
@@ -30,32 +30,32 @@ def plot_total_collisions(summary, route_colors):
     if summary.empty:
         return None
     data = summary.copy()
-    data["Route_ID"] = data["Route_ID"].astype(str)
+    data["route_id"] = data["route_id"].astype(str)
 
-    fig = px.bar(data, x="Route_ID", y="collision_count", color="Route_ID",
+    fig = px.bar(data, x="route_id", y="collision_count", color="route_id",
                  color_discrete_map=route_colors, title="Total Collisions by Route", text="collision_count")
 
     fig.update_traces(textposition="outside")
     fig.update_xaxes(title_text="Route")
-    fig.update_yaxes(title_text="Number of collisions")
+    fig.update_yaxes(title_text="Number of Collisions")
     fig.update_layout(showlegend=False)
     return format_figure(fig)
 
 
-def plot_collisions_per_distance(summary, route_colors):
+def plot_collisions_per_distance_mi(summary, route_colors):
     """TODO"""
 
     if summary.empty:
         return None
     data = summary.copy()
-    data["Route_ID"] = data["Route_ID"].astype(str)
+    data["route_id"] = data["route_id"].astype(str)
 
-    fig = px.bar(data, x= "Route_ID", y="collisions_per_distance", color="Route_ID",
+    fig = px.bar(data, x= "route_id", y="collisions_per_distance_mi", color="route_id",
                  color_discrete_map=route_colors, title="Collisions per Mile")
 
     fig.update_traces(textposition="outside")
     fig.update_xaxes(title_text="Route")
-    fig.update_yaxes(title_text="Collisions per distance")
+    fig.update_yaxes(title_text="Collisions per Mile")
     fig.update_layout(showlegend=False)
     return format_figure(fig)
 
