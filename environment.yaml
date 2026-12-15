@@ -17,6 +17,7 @@ dependencies:
   - requests
   - pip
   - plotly>=6.0
+  - streamlit_adjustable_columns
   - pip:
       - streamlit-folium
       - openrouteservice>=2.4.0

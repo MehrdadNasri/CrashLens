@@ -1,4 +1,5 @@
 import streamlit as st
+from streamlit_adjustable_columns import adjustable_columns
 from pathlib import Path
 
 from crashlens.data import load_collisions
@@ -123,7 +124,7 @@ def show_visualizations(routes_df, incidents_df):
             mime="text/csv")
 
 if st.session_state.clicked:
-    left_col, right_col = st.columns([0.5, 0.5], gap="large")
+    left_col, right_col = adjustable_columns([0.5, 0.5], gap="large", labels = ["Map + Statistics", "Filters"])
 
     with right_col:
             filter_state = filter_interface()
