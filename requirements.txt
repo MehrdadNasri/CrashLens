@@ -5,4 +5,5 @@ streamlit-folium
 pytest
 plotly
 pyarrow
+streamlit_adjustable_columns
 -e .
