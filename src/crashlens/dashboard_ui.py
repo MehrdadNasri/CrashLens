@@ -161,18 +161,18 @@ def route_overview(routes_df, incidents_df, route_colors):
     for col, (_, route) in zip(columns, summary.iterrows()):
         with col:
             with st.container(border=True):
-                st.subheader(f"Route {route['Route_ID']}")
-                st.metric("Distance", f"{route['Distance']:.2f} mi")
-                st.metric("Estimated travel time", f"{route['estimated time']} min")
+                st.subheader(f"Route {route['route_id']}")
+                st.metric("Distance", f"{route['distance_mi']:.2f} mi")
+                st.metric("Estimated travel time", f"{route['duration_min']} min")
 
                 # st.metric("Historical collisions", f"{route['collision_count']:,}")
-                # st.metric("Collisions per mile", f"{route['collisions_per_distance']:.2f}")
+                # st.metric("Collisions per mile", f"{route['collisions_per_distance_m']:.2f}")
 
     collisions_by_route_fig = vr.plot_total_collisions(summary, route_colors)
-    collisions_by_distance_fig = vr.plot_collisions_per_distance(summary, route_colors)
+    collisions_by_distance_m_fig = vr.plot_collisions_per_distance_mi(summary, route_colors)
 
     display_specified_figure(collisions_by_route_fig, "total_collisions")
-    display_specified_figure(collisions_by_distance_fig, "collisions_per_distance")
+    display_specified_figure(collisions_by_distance_m_fig, "collisions_per_distance_mi")
 
 
 
