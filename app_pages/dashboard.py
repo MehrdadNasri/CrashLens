@@ -2,6 +2,9 @@ import streamlit as st
 from pathlib import Path
 
 from crashlens.data import load_collisions
+
+from crashlens.route_ui import route_map_interface
+
 from crashlens.dashboard_ui import data_filter
 from crashlens.dashboard_ui import road_user_row
 from crashlens.dashboard_ui import severity_row
@@ -52,6 +55,12 @@ if 'clicked' not in st.session_state:
 
 def click_button():
     st.session_state.clicked = not st.session_state.clicked
+
+def route_map():
+    routes = route_map_interface(api_key=st.secrets["ORS_API_KEY"], height=700)
+
+    if routes is not None:
+        st.dataframe(routes.drop(columns="geometry"))
 
 #This function would be changed to show the Route Selection on a map (Miguel)
 def show_collision_data(incidents_df):
@@ -121,9 +130,9 @@ if st.session_state.clicked:
     
     with left_col:
         filtered_df = data_filter(incidents_df, filter_state)
-        show_collision_data(filtered_df)
+        route_map()
 
         show_visualizations(routes_df, filtered_df)
 
 else:
-    show_collision_data(incidents_df)
+    route_map()
