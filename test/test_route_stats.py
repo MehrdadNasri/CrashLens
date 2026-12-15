@@ -108,7 +108,7 @@ def test_pattern_collision_count():
         multiplied_comparison = ar.compare_routes(routes_df, incidents_df)
 
         assert np.allclose(multiplied_comparison["collision_count"], first_comparison["collision_count"] * multiplier)
-        assert np.allclose(multiplied_comparison["collisions_per_distance_mi"], first_comparison["collisions_per_distance"] * multiplier)
+        assert np.allclose(multiplied_comparison["collisions_per_distance_mi"], first_comparison["collisions_per_distance_mi"] * multiplier)
         
         return
 
