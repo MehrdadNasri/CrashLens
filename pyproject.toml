@@ -29,7 +29,8 @@ dependencies = [
     "requests",
     "pyarrow",
     "plotly>=6.0",
-    "openrouteservice>=2.4.0"
+    "openrouteservice>=2.4.0",
+    "streamlit_adjustable_columns"
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
