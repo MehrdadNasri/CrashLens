@@ -104,7 +104,7 @@ def test_pattern_collision_count():
         first_comparison = ar.compare_routes(routes_df , incidents_df)
 
         incidents_df = pd.concat([incidents_df] *  multiplier, ignore_index = True)
-        incidents_df["Incident_ID"] = np.arange(len( incidents_df))
+        incidents_df["INCKEY"] = np.arange(len( incidents_df))
         multiplied_comparison = ar.compare_routes(routes_df, incidents_df)
 
         assert np.allclose(multiplied_comparison["collision_count"], first_comparison["collision_count"] * multiplier)
