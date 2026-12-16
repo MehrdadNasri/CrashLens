@@ -24,7 +24,7 @@ crashes_updated=pd.DataFrame({
 })
 
 
-# smoke test; check if we correctly add weather data to crash data
+# old (non-?)smoke test; check if we correctly add weather data to crash data
 def test_add_weather(tmp_path):
     """
     author: shepardwx
@@ -44,6 +44,15 @@ def test_add_weather(tmp_path):
     # check for wx variables
     assert 't2m' in result.columns
     assert 'rh' in result.columns
+
+# new smoke test; just check that crash_times_utc runs without an error
+def test_smoke_crash_times_utc():
+    """
+    author: shepardwx
+    reviewer:
+    category: smoke test
+    """
+    weather.crash_times_utc(crashes)
 
 
 
