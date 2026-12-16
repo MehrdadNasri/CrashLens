@@ -19,7 +19,7 @@ CrashLens is a python application that was designed to visualize and analyze tra
     * This will open an application in your browser that allows you to interact with the visualizations and analyses. 
 
 ### Data used / Sources
-@ Merhdad & @ Nick 
+@ Merhdad & @ Nick & @ Miguel
 
 ### Example usage
 * After installing, run:
