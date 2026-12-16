@@ -55,7 +55,6 @@ def test_smoke_crash_times_utc():
     weather.crash_times_utc(crashes)
 
 
-
 # one shot test; check that we convert correctly from pdt/pst to UTC, and don't give a time when local time is missing
 def test_crash_times_utc():
     """
@@ -70,7 +69,7 @@ def test_crash_times_utc():
     assert result[1] == pd.Timestamp("2019-07-05 04:00", tz="UTC")
     assert pd.isna(result[2])
 
-# edge test; see if we get 'False' from _up_to_date when a crash date has been updated.
+# old (non-)edge test; see if we get 'False' from _up_to_date when a crash date has been updated.
 def test__up_to_date():
     """
     author: shepardwx
@@ -81,6 +80,18 @@ def test__up_to_date():
     result=weather._up_to_date(crashes,crashes_updated)
 
     assert list(result) == [True,False,False]
+
+# edge test; check that we raise a value error when crashes have no date/time column
+def test_edge_crash_times_utc():
+    """
+    author: shepardwx
+    reviewer:
+    category: edge test
+    """
+    no_times = crashes.drop(columns="INCDTTM") # remove all of our crash days/times from the crashes df
+
+    with pytest.raises(ValueError):
+        weather.crash_times_utc(no_times)
     
 # pattern test; 
 def test__km():
