@@ -1,6 +1,6 @@
 """ Dashboard page that performs route finding, data filtering, and route statistics.
 
-This page module primarily contains layout formatting and dataframe generating functions
+This page module primarily executes layout formatting and dataframe generating functions
 from source modules that internally specify unit-aesthetics and processing. 
 
 Functions

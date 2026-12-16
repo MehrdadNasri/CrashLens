@@ -1,4 +1,4 @@
-""" Testing script for the function data_filter in the script dashboard_ui.pu
+""" Testing script for the function data_filter in the script dashboard_ui.py.
 
 This test module creates artificial dataframes for the purpose of testing the 
 data_filter function performance under specific smoke, one-shot, edge case, and 
