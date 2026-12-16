@@ -1,4 +1,5 @@
-# crashlens.streamlit.app
+""" Main entry point for the CrashLens Streamlit Interface. Specifies page modules and layout.
+"""
 
 import streamlit as st
 import pandas as pd
