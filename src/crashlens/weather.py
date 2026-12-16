@@ -16,6 +16,9 @@ spd and gust (sustain wind speed and instantaneous wind gusts; knots), dir (wind
 wx_source (which model, or none), wx_lat and wx_lon (center of closest model cell),
 and wx_dist_km (distance from collision to the model cell center).
 
+AI assistance to debug/improve open-meteo downloading code (I kept getting request limited for downloading too large files), and optimize merging
+weather data into crash data (in _nearest: use cKDTree from scipy instead of indexing through the datasets each time for the closest point)
+
 / NS!
 
 """
@@ -325,7 +328,9 @@ def add_weather(crashes, weather=None):
 
         PARAMETERS: crashes (df of crash data), weather (df of weather data, or check for saved weather data with read_weather())
     """
-    weather = read_weather() if weather is None else weather
+    if weather == None:
+        weather = read_weather()
+
     m = crashes[["INCKEY"]].merge(weather[["INCKEY"] + OUT_COLUMNS], on="INCKEY", how="left")
     ok = _up_to_date(crashes, weather)
     out = crashes.copy()
@@ -336,8 +341,8 @@ def add_weather(crashes, weather=None):
 
 if __name__ == "__main__":
     """
-        only for building our initial weather dataset, or i suppose updating it.
-        first build will exceed the daily open-meteo limit, but will save downloaded data -- run it again the next day to complete.
+        only for building our initial weather dataset, or downloading a new initial dataset.
+        first build may exceed the daily open-meteo limit, but will save downloaded data -- run it again the next day to complete.
     """
     import argparse
 
