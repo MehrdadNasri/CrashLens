@@ -253,6 +253,13 @@ def add_weather_bins(incidents_df):
 
 
 def compare_bins(routes_df, incidents_df, column, labels):
+    """
+        For a certain meterological variable, count how many incidents in those 3 routes fell into each bin
+
+        PARAMETERS: routes_df (pd df of 3 route options), incidents_df (pd df of collison/weather data), column (meteorological variable),
+        labels (qualitative labels + thresholds for that variable)
+        RETURNS:    a pd df with counts of how many incidents in each route fell into each bin, for that weather variable
+    """
     incidents = add_weather_bins(incidents_df).dropna(subset=[column])
     incidents[column] = incidents[column].astype(str)
     counts = compare_categories(routes_df, incidents, column)
@@ -260,18 +267,42 @@ def compare_bins(routes_df, incidents_df, column, labels):
 
 
 def compare_precipitation(routes_df, incidents_df):
+    """
+        Bin incidents by precipitation thresholds
+
+        PARAMETERS: routes_df (pd df of 3 route options), incidents_df (pd df of collison/weather data)
+        RETURNS:    a pd df with counts of how many incidents in each route fell into which precipitation bin
+    """
     return compare_bins(routes_df, incidents_df, "precip_bin", PRECIP_LABELS)
 
 
 def compare_temperature(routes_df, incidents_df):
+    """
+        Bin incidents by temperature thresholds
+
+        PARAMETERS: routes_df (pd df of 3 route options), incidents_df (pd df of collison/weather data)
+        RETURNS:    a pd df with counts of how many incidents in each route fell into which temperature bin
+    """    
     return compare_bins(routes_df, incidents_df, "temp_bin", TEMP_LABELS)
 
 
 def compare_wind(routes_df, incidents_df):
+    """
+        Bin incidents by wind thresholds
+
+        PARAMETERS: routes_df (pd df of 3 route options), incidents_df (pd df of collison/weather data)
+        RETURNS:    a pd df with counts of how many incidents in each route fell into which wind bin
+    """    
     return compare_bins(routes_df, incidents_df, "wind_bin", WIND_LABELS)
 
 
 def compare_wet_share(routes_df, incidents_df):
+    """
+        Calculate percentage of incidents before which rain recently fell.
+
+        PARAMETERS: routes_df (pd df of 3 route options), incidents_df (pd df of collison/weather data)
+        RETURNS:    summary ()
+    """
     incidents = add_weather_bins(incidents_df).drop_duplicates(subset=["route_id", "INCKEY"])
     incidents = incidents.dropna(subset=["wet_recent"])
     grouped = incidents.groupby("route_id")["wet_recent"]
