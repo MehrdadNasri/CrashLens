@@ -328,8 +328,7 @@ def add_weather(crashes, weather=None):
 
         PARAMETERS: crashes (df of crash data), weather (df of weather data, or check for saved weather data with read_weather())
     """
-    if weather == None:
-        weather = read_weather()
+    weather = read_weather() if weather is None else weather
 
     m = crashes[["INCKEY"]].merge(weather[["INCKEY"] + OUT_COLUMNS], on="INCKEY", how="left")
     ok = _up_to_date(crashes, weather)
