@@ -139,7 +139,7 @@ def data_filter(df, filter_states):
     ----------
     df: panda.DataFrame
         Data frame containing crash records combined with weather data.
-        Should be assigned using load_data in data_processing.py.
+        Should be assigned using load_collisions in data.py.
 
     filter_states: Dictionary
         Dictionary output from filter_interface in dashboard.py that contains
