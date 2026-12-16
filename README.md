@@ -20,6 +20,9 @@ CrashLens is a python application that was designed to visualize and analyze tra
 
 ### Data used / Sources
 @ Merhdad & @ Nick & @ Miguel
+* OpenMeteo gridded weather model data:
+   * Crashes pre-2018: era5_seamless model -- 0.1 degree grid spacing (coarse)
+   * Crashes 2018-present: gfs_hrrr model -- ~0.03 degree grid spacing (higher resolution)
 
 ### Example usage
 * After installing, run:
@@ -37,11 +40,11 @@ CrashLens is a python application that was designed to visualize and analyze tra
 ### Contributions
 | Team Member| Contributions |
 | --- | --- | 
-| Nick Sheperd | .. | 
+| Nick Shepard | Created download/merging scripts to match gridded weather data to individual crashes, and analyze those data. Responsible for weather.py, test_weather.py, and contributions to data.py and analyzing_routes.py. |
 | Ellington Chen | Designed user-interactive data filtering interface and worked on general streamlit interface. Responsible for modules test_dashboard_ui.py, "User interactive data filter settings" section in dashboard_ui.py, and display components and filter_interface in dashboard.py | 
 | Mehrdad Nasri | .. | 
 | Toireasa-Marie O'Rourke | .. | 
 | Miguel Antonio Velez | .. | 
 
 ### Generative AI Usage
-* How generative AI was used in developing the project
+* Weather data: used to debug/optimize code for downloading from the OpenMeteo API
