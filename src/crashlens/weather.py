@@ -67,10 +67,16 @@ class DailyLimitError(RuntimeError):
 
 def crash_times_utc(crashes):
     """
-        this function given crash day/hour into UTC, or ambiguous if they're during fall back
-    
-        PARAMETERS: crashes (pandas df)
-        RETURNS:    local (df of UTC datetimes)
+    this function given crash day/hour into UTC, or ambiguous if they're during fall back
+
+    Parameters
+    ----------
+    crashes : pandas.DataFrame
+
+    Returns
+    -------
+    local : pandas.Series
+        UTC datetimes
     """
     local = pd.to_datetime(crashes["INCDTTM"], format="%m/%d/%Y %I:%M:%S %p", errors="coerce")
     local = local.dt.tz_localize(LOCAL_TZ, ambiguous="NaT", nonexistent="shift_forward")
@@ -79,11 +85,18 @@ def crash_times_utc(crashes):
 
 def _km(lat, lon):
     """
-        This function takes in a PD series of (lat/lon), and computes those from degrees to distance in km
+    This function takes in a PD series of (lat/lon), and computes those from degrees to distance in km
 
-        PARAMETERS: lat (list), lon (list)
-        RETURNS:    an nx2 array, where n is the number of lats/lons, with the 'x' and 'y' coordinates converted into km,
-                    for distance-calculating purposes.
+    Parameters
+    ----------
+    lat : list
+    lon : list
+
+    Returns
+    -------
+    numpy.ndarray
+        an nx2 array, where n is the number of lats/lons, with the 'x' and 'y' coordinates converted into km,
+        for distance-calculating purposes.
     """
     return np.column_stack([np.asarray(lon, float), np.asarray(lat, float)]) * KM_PER_DEG
 
@@ -94,10 +107,17 @@ def _km(lat, lon):
 
 def read_weather(*paths):
     """
-        read downloaded weather from the given files (default: baseline (in ~/Data), and local (if we've downloaded new weather data)); later files win.
+    read downloaded weather from the given files (default: baseline (in ~/Data), and local (if we've downloaded new weather data)); later files win.
 
-        PARAMETERS: *paths (strings or path variables to weather data)
-        RETURNS:    a pandas df, with INCKEY as before for identifying crashes, date/time, lat/lon, closest UTC hour, weather values, and which model was used.
+    Parameters
+    ----------
+    *paths : str or pathlib.Path
+        strings or path variables to weather data
+
+    Returns
+    -------
+    pandas.DataFrame
+        INCKEY as before for identifying crashes, date/time, lat/lon, closest UTC hour, weather values, and which model was used.
     """
     paths = paths or (BASELINE_PATH, LOCAL_PATH)
     frames = [pd.read_csv(p, dtype={"INCKEY": "Int64", "INCDTTM": "string", "wx_source": "string", "wx_time_utc": "string"})
@@ -111,10 +131,19 @@ def read_weather(*paths):
 
 def _up_to_date(crashes, weather):
     """
-        array of true if we got all weather from the CURRENT time/lat/lon. If those have been updated, false.
+    array of true if we got all weather from the CURRENT time/lat/lon. If those have been updated, false.
 
-        PARAMETERS: crashes (df of our up-to-date crashes), weather (df of our existing weather data)
-        RETURNS: array of True/False values for each INCKEY, to see if that weather row's time/date/lat/lon are up to date with crashes.
+    Parameters
+    ----------
+    crashes : pandas.DataFrame
+        our up-to-date crashes
+    weather : pandas.DataFrame
+        our existing weather data
+
+    Returns
+    -------
+    numpy.ndarray
+        array of True/False values for each INCKEY, to see if that weather row's time/date/lat/lon are up to date with crashes.
     """
     m = crashes[KEY_COLUMNS].merge(weather[KEY_COLUMNS], on="INCKEY", how="left",
                                    suffixes=("", "_wx"))
@@ -131,11 +160,22 @@ _recent_calls = []   # count recent requests to stay below the limit; also sugge
 # AI assist to debug open-meteo download; kept exceeding limits, downloading from the wrong days/models.
 def fetch_open_meteo(model, lat, lon, start, end):
     """
-        download hourly weather at points (lat, lon) from start to end ('YYYY-MM-DD').
-        returns lat, lon (the center of each model cell each point snapped to), time_utc, WX_COLUMNS.
+    download hourly weather at points (lat, lon) from start to end ('YYYY-MM-DD').
+    returns lat, lon (the center of each model cell each point snapped to), time_utc, WX_COLUMNS.
 
-        PARAMETERS: model (str; era5_seamless or gfs_hrrr depending on our time period), lat/lon (PD series of floats), start/end (str; 'YYYY-MM-DD')
-        RETURNS:    df of downloaded weather data for the given parameters; each row is a particular model at one hour
+    Parameters
+    ----------
+    model : str
+        era5_seamless or gfs_hrrr depending on our time period
+    lat, lon : pandas.Series
+        floats
+    start, end : str
+        'YYYY-MM-DD'
+
+    Returns
+    -------
+    pandas.DataFrame
+        downloaded weather data for the given parameters; each row is a particular model at one hour
     """
     days = (pd.Timestamp(end) - pd.Timestamp(start)).days + 1
     weight = len(lat) * max(1, len(HOURLY_VARS) / 10) * max(1, days / 14)
@@ -188,10 +228,21 @@ def fetch_open_meteo(model, lat, lon, start, end):
 
 def _nearest(crashes, t, wx):
     """
-        get weather at each collision's nearest grid cell in wx, at hour t. Query the wx df to find the closest (in km) model cells.
+    get weather at each collision's nearest grid cell in wx, at hour t. Query the wx df to find the closest (in km) model cells.
 
-        PARAMETERS: crashes (df of crashes), t (PD series of crash times in utc, rounded to the hour), wx (df of weather data from fetch_open_meteo())
-        RETURNS:    m: df with crash ids, columns for the weather variables, lat/lon of the closest model cell, and distance from that cell to the crash.
+    Parameters
+    ----------
+    crashes : pandas.DataFrame
+        crashes
+    t : pandas.Series
+        crash times in utc, rounded to the hour
+    wx : pandas.DataFrame
+        weather data from fetch_open_meteo()
+
+    Returns
+    -------
+    m : pandas.DataFrame
+        crash ids, columns for the weather variables, lat/lon of the closest model cell, and distance from that cell to the crash.
     """
     cells = wx[["lat", "lon"]].drop_duplicates().reset_index(drop=True)
     dist, i = cKDTree(_km(cells["lat"], cells["lon"])).query(
@@ -206,10 +257,23 @@ def _nearest(crashes, t, wx):
 
 def _rows(crashes, t, source, wx=None):
     """
-        Weather-file rows for these crashes.
-    
-        PARAMETERS: crashes (df of crashes), t (PD series of crash times in utc, rounded to the hour), source (str; which model pulled from open-meteo for that collision, or missing), wx (df of weather from _nearest())
-        RETURNS:    df of crashes with weather variables, and which model was pulled from open-meteo for each.
+    Weather-file rows for these crashes.
+
+    Parameters
+    ----------
+    crashes : pandas.DataFrame
+        crashes
+    t : pandas.Series
+        crash times in utc, rounded to the hour
+    source : str
+        which model pulled from open-meteo for that collision, or missing
+    wx : pandas.DataFrame, optional
+        weather from _nearest()
+
+    Returns
+    -------
+    pandas.DataFrame
+        crashes with weather variables, and which model was pulled from open-meteo for each.
     """
     rows = crashes[KEY_COLUMNS].reset_index(drop=True).assign(
         wx_time_utc=t.to_numpy(), wx_source=source)
@@ -224,14 +288,27 @@ def _rows(crashes, t, source, wx=None):
 def update_weather(crashes, target=None, baseline=None,
                    max_requests=DEFAULT_MAX_REQUESTS):
     """
-        get weather for crashes that don't have it (or whose time or location
-        was updated with this crash download), save it to target (default LOCAL_PATH),
-        and return all stored weather we'll need in add_weather(). Crashes are
-        grouped by model and month, one or a few requests per group. At most
-        max_requests requests (due to open-meteo limits).
+    get weather for crashes that don't have it (or whose time or location
+    was updated with this crash download), save it to target (default LOCAL_PATH),
+    and return all stored weather we'll need in add_weather(). Crashes are
+    grouped by model and month, one or a few requests per group. At most
+    max_requests requests (due to open-meteo limits).
 
-        PARAMETERS: crashes (df of crash data), target (path to which to save new weather data), baseline (path to existing wx data), max_requests (request limit for open-meteo)
-        RETURNS:    df of (potentially) updated weather data, if the crash data has changed or we've aquired new crashes (checked by _up_to_date)
+    Parameters
+    ----------
+    crashes : pandas.DataFrame
+        crash data
+    target : str or pathlib.Path, optional
+        path to which to save new weather data
+    baseline : str or pathlib.Path, optional
+        path to existing wx data
+    max_requests : int or None, optional
+        request limit for open-meteo
+
+    Returns
+    -------
+    pandas.DataFrame
+        (potentially) updated weather data, if the crash data has changed or we've aquired new crashes (checked by _up_to_date)
     """
     target, baseline = target or LOCAL_PATH, baseline or BASELINE_PATH
     saved = read_weather(target)
@@ -324,10 +401,19 @@ def update_weather(crashes, target=None, baseline=None,
 
 def add_weather(crashes, weather=None):
     """
-        take our downloaded weather data and merge it with crashes, or nan when we have no weather data.
+    take our downloaded weather data and merge it with crashes, or nan when we have no weather data.
 
-        PARAMETERS: crashes (df of crash data), weather (df of weather data, or check for saved weather data with read_weather())
-        RETURNS:    merged df with crash data and weather data
+    Parameters
+    ----------
+    crashes : pandas.DataFrame
+        crash data
+    weather : pandas.DataFrame, optional
+        weather data, or check for saved weather data with read_weather()
+
+    Returns
+    -------
+    pandas.DataFrame
+        merged df with crash data and weather data
     """
     weather = read_weather() if weather is None else weather
 
