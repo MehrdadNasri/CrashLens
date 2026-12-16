@@ -38,7 +38,7 @@ CrashLens is a python application that was designed to visualize and analyze tra
 | Team Member| Contributions |
 | --- | --- | 
 | Nick Sheperd | .. | 
-| Ellington Chen | .. | 
+| Ellington Chen | Designed user-interactive data filtering interface and worked on general streamlit interface. Responsible for modules test_dashboard_ui.py, "User interactive data filter settings" section in dashboard_ui.py, and display components and filter_interface in dashboard.py | 
 | Mehrdad Nasri | .. | 
 | Toireasa-Marie O'Rourke | .. | 
 | Miguel Antonio Velez | .. | 
