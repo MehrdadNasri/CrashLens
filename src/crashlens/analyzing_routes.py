@@ -314,7 +314,10 @@ def compare_wet_share(routes_df, incidents_df):
 
 def compare_injury_rate_by_wetness(routes_df, incidents_df):
     """
-        
+        Count injuries of each route, for dry or wet conditions.
+
+        PARAMETERS: routes_df (pd df of 3 route options), incidents_df (pd df of collison/weather data)
+        RETURNS:    result (pd df with how many injuries occurred after dry or wet conditions, for each of the 3 routes)
     """
     incidents = add_weather_bins(incidents_df).drop_duplicates(subset=["route_id", "INCKEY"])
     incidents = incidents.dropna(subset=["wet_recent"])
@@ -334,6 +337,12 @@ def compare_injury_rate_by_wetness(routes_df, incidents_df):
 
 
 def weather_coverage(routes_df, incidents_df):
+    """
+        Count how many collisions in each of the 3 routes have missing weather data.
+
+        PARAMETERS: routes_df (pd df of 3 route options), incidents_df (pd df of collison/weather data)
+        RETURNS:    number of collisions with missing weather (no model data, or no incident time) in those 3 routes.
+    """
     incidents = incidents_df.drop_duplicates(subset=["route_id", "INCKEY"])
     grouped = incidents.assign(missing=incidents["t2m"].isna()).groupby("route_id")["missing"]
     coverage = pd.DataFrame({"collisions": grouped.size(), "missing_weather": grouped.sum()})
