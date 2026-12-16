@@ -78,8 +78,13 @@ def crash_times_utc(crashes):
     local : pandas.Series
         UTC datetimes
     """
+
+    if "INCDTTM" not in crashes.columns:
+        raise ValueError("crashes must have an INCDTTM column")
+        
     local = pd.to_datetime(crashes["INCDTTM"], format="%m/%d/%Y %I:%M:%S %p", errors="coerce")
     local = local.dt.tz_localize(LOCAL_TZ, ambiguous="NaT", nonexistent="shift_forward")
+    
     return local.dt.tz_convert("UTC").dt.round("h")
 
 
