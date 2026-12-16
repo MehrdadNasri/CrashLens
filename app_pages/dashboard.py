@@ -1,3 +1,21 @@
+""" Dashboard page that performs route finding, data filtering, and route statistics.
+
+This page module primarily contains layout formatting and dataframe generating functions
+from source modules that internally specify unit-aesthetics and processing. 
+
+Functions
+---------
+click_button
+    Button that starts off as False and switches boolean state when clicked. Used
+    exclusively for the statistics overview pop-up.
+route_map
+    Generates the interactive map from route_map_interface for which interactive route 
+    selection can be performed and returns the associated route-collision dataframe
+filter_interface
+    Specifies the layout of the data filter settings window and generates an organized
+    dictionary for all the user inputs with the interactive features
+"""
+
 import streamlit as st
 from streamlit_adjustable_columns import adjustable_columns
 from pathlib import Path
