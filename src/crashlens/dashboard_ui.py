@@ -9,7 +9,7 @@ from crashlens import visualizing_route_stats as vr
 # User interactive data filter settings
 
 def road_user_row():
-    ''' 
+    """
     Creates an interface for selective filtering by road user type and returns inputs
 
     Returns
@@ -19,7 +19,7 @@ def road_user_row():
             - VEHCOUNT (bool): Car road user type
             - PEDCYLCOUNT (bool): Cyclist/Biker road user type
             - PEDCOUNT (bool): Pedestrian road user type
-    '''
+    """
     with st.container(horizontal = True):
         st.markdown("**Road User**")
         all_road_users = st.checkbox("All", value = True, key="all_road_users")
@@ -40,7 +40,7 @@ def road_user_row():
     return states
 
 def severity_row():
-    ''' 
+    """
     Creates an interface for selective filtering by crash severity type and returns inputs
 
     Returns
@@ -51,7 +51,7 @@ def severity_row():
             - Injury Collision (bool): Injury severity type
             - Serious Injury Collision (bool): Serious injury severity type
             - Fatal Collision (bool): Fatal severity type
-        '''
+    """
     with st.container(horizontal = True):
         st.markdown("**Crash Severity**")
         all_crash_types = st.checkbox("All", value = True, key="all_crash_types")
@@ -74,7 +74,7 @@ def severity_row():
     return states
 
 def day_of_week_row():
-    ''' 
+    """ 
     Creates an interface for selective filtering by day of week and returns inputs
 
     Returns
@@ -88,7 +88,7 @@ def day_of_week_row():
             - Friday (bool): Friday only
             - Saturday (bool): Saturday only
             - Sunday (bool): Sunday only
-        '''
+    """
     with st.container(horizontal = True):
         st.markdown("**Day of the Week**")
         all_days_of_week = st.checkbox("All", value = True, key = "all_days_of_week")
@@ -119,14 +119,14 @@ def day_of_week_row():
 
 
 def time_row():
-    ''' 
+    """
     Creates an interface for selective filtering by a range of time of day and returns inputs
 
     Returns
     -------
         list (int):
             Sequential integer list inclusive over the minimum and maximum hour interval selected
-        '''
+    """
     st.markdown("**Time of Day**")
     min_hour, max_hour = st.slider("Time of Day", min_value=0, max_value=24, value=(0, 24), step=1, key = "time_slider", label_visibility="collapsed")
     return list(range(min_hour, max_hour + 1))
