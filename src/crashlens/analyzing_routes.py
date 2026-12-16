@@ -298,10 +298,10 @@ def compare_wind(routes_df, incidents_df):
 
 def compare_wet_share(routes_df, incidents_df):
     """
-        Calculate percentage of incidents before which rain recently fell.
+        Calculate fraction of incidents before which rain recently fell (measurable rain in the prior 6 hours).
 
         PARAMETERS: routes_df (pd df of 3 route options), incidents_df (pd df of collison/weather data)
-        RETURNS:    summary ()
+        RETURNS:    summary (pd df with how many, and what fraction of crashes for each route had at least 0.01 inches of rain in the prior 6 hours)
     """
     incidents = add_weather_bins(incidents_df).drop_duplicates(subset=["route_id", "INCKEY"])
     incidents = incidents.dropna(subset=["wet_recent"])
@@ -313,6 +313,9 @@ def compare_wet_share(routes_df, incidents_df):
 
 
 def compare_injury_rate_by_wetness(routes_df, incidents_df):
+    """
+        
+    """
     incidents = add_weather_bins(incidents_df).drop_duplicates(subset=["route_id", "INCKEY"])
     incidents = incidents.dropna(subset=["wet_recent"])
     incidents["injury"] = incidents["SEVERITYDESC"].isin(INJURY_SEVERITIES)
