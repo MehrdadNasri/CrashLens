@@ -1,3 +1,22 @@
+""" Dashboard UI components module.
+
+This user interface (UI) module contains UI helper functions and layout builders.
+
+Functions
+---------
+road_user_row
+    Checkbox selection for road user types interface that returns user inputs
+severity_row
+    Checkbox selection for severity types interface that returns user inputs
+day_of_week_row
+    Checkbox selection for days of the week interface that returns user inputs
+time_row
+    Numeric slider for time of day range interface that returns user inputs
+data_filter
+    Produces a filtered dataframe from the original route-collision dataset based on
+    user filter inputs
+"""
+
 import streamlit as st
 import pandas as pd
 import warnings
@@ -202,7 +221,6 @@ def data_filter(df, filter_states):
         filtered_df = filtered_df[hours.isin(category_states)]
 
     return filtered_df
-
 
 # Visualization functions 
 
