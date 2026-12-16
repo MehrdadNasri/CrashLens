@@ -237,7 +237,12 @@ WIND_LABELS = ["Calm (gusts <15 kt)", "Breezy (15-25 kt)", "Windy (gusts >=25 kt
 
 
 def add_weather_bins(incidents_df):
-    """TODO"""
+    """
+        Separate incidents into bins based on meteorology.
+
+        PARAMETERS: incidents_df (pd df of collison/weather data)
+        RETURNS:    same df, sorted into bins for each meteorological threshold
+    """
     df = incidents_df.copy()
     df["precip_bin"] = pd.cut(df["precip"], [-np.inf, WET_THRESHOLD_IN, 0.05, 0.10, np.inf],
                               labels=PRECIP_LABELS, right=False)
