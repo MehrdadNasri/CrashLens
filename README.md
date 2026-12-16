@@ -1,18 +1,38 @@
  # CrashLens
 ### Visualizing Traffic Crashes to Improve Public Safety Awareness.
-CrashLens is a python application that was designed to visualize and analyze traffic collision data in Seattle, Washington. The package connects records of traffic collision data with geospatial and weather data to help users explore patterns associated with collisions, identify safer alternative routes, and improve public safety awareness. In addition, it is integrated with streamlit to provide a web-based platform for users to explore visualizations and analyses. 
+CrashLens is a python application that was designed to visualize and analyze traffic collision data in Seattle, Washington. The package connects records of traffic collision data with geospatial and weather data to help users explore patterns associated with collisions, identify safer alternative routes, and improve public safety awareness. In addition, it is integrated with streamlit to provide a web-based platform for users to explore visualizations and analyses. You can access the website here: [insert link]. 
 
 ### Intended Audience
-* Who the intended audience is:
 * Seattle residents
 * Researchers and scientists
 * City planners and policymakers
 
 ### Installing the Package 
-* How to install the package
+1. Clone the repository
+2. Set up the environment by running the environment.yaml file
+   * Using Conda:
+     * conda env create -f environment.yaml
+     * conda activate crashlens
+3.  Launch streamlit
+    * Run the streamlit application from the root directory. 
+      * streamlit run streamlit_app.py
+    * This will open an application in your browser that allows you to interact with the visualizations and analyses. 
+
+### Data used / Sources
+@ Merhdad & @ Nick & @ Miguel
 
 ### Example usage
-* A simple example of how to use the library (this might require specifying how to aquire any dataset(s) needed to run the example)
+* After installing, run:
+   * streamlit run streamlit_app.py
+* In the application:
+   * To view a heatmap of collisions in Seattle, navigate to the heatmap page.
+      * Filter by transportation mode
+      * Zoom in/out to see areas of interest and specific collisions
+   * To compare routes and analyze route statistics, navigate to the dashboard page.
+      * Click on the map twice to select an origin and destination for a route. Press "compare routes." It will automatically create 3 hypothetical routes.
+      * To view statistics along those 3 routes, press "Statistics Overview" at the top of the page.
+         * Filter by mode of transportation, crash severity, day of week, or time of day.
+         * Scroll to see analyses that compare the three routes.
 
 ### Contributions
 | Team Member| Contributions |
