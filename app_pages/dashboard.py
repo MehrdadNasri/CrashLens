@@ -20,15 +20,15 @@ from crashlens import analyzing_routes as ar
 from crashlens import visualizing_route_stats as vr 
 from crashlens.geoprocessing import join_routes_to_crashes
 
-
+# Load data
 df = load_collisions()
-
-st.set_page_config(layout="wide")
 
 if 'clicked' not in st.session_state:
     st.session_state.clicked = False
 
 def click_button():
+    """ Return the opposite boolean value of the current state when clicked
+    """
     st.session_state.clicked = not st.session_state.clicked
 
 def route_map():
@@ -55,6 +55,29 @@ def show_collision_data(incidents_df):
     st.dataframe(incidents_df, use_container_width=True)
 
 def filter_interface():
+    """ 
+    Specify the data filtering setting location and structuring of variable placements
+    and return outputs of all variable user selection interactions in a combined dictionary
+
+    Returns
+    -------
+        dict: 
+            Nested dictionary separating variable dictionaries by type:
+
+            - categorical: dict
+                Contains categorical filter states
+                - road_user: dict[str,bool]
+                    See dashboard_ui.py function road_user_row
+                - severity: dict[str,bool]
+                    See dashboard_ui.py function severity_row
+                - day_of_week: dict[str,bool]
+                    See dashboard_ui.py function day_of_week_row
+
+            - numeric: list
+                Contains numeric filter states
+                - time: list(int)
+                    See dashboard_ui.py function time_row
+    """
     st.header("Data Settings")
 
     road_user_state = road_user_row()
@@ -73,9 +96,6 @@ def filter_interface():
         "numeric": {"time": time_state}
         #"weather": weather_row(),
     }
-
-st.button("Statistics Overview", on_click=click_button)
-
 
 def show_visualizations(routes_df, incidents_df):
     if routes_df.empty:
@@ -108,6 +128,12 @@ def show_visualizations(routes_df, incidents_df):
             data=incidents_df.to_csv(index=False),
             file_name="route_collisions.csv",
             mime="text/csv")
+
+# Display components
+
+st.set_page_config(layout="wide")
+
+st.button("Statistics Overview", on_click=click_button)
 
 if st.session_state.clicked:
     left_col, right_col = adjustable_columns([0.5, 0.5], gap="large", labels = ["Map + Statistics", "Filters"])
