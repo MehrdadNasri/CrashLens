@@ -1,3 +1,40 @@
+""" Testing script for the function data_filter in the script dashboard_ui.pu
+
+This test module creates artificial dataframes for the purpose of testing the 
+data_filter function performance under specific smoke, one-shot, edge case, and 
+pattern tests.
+
+Typical usage case: in cloned repository terminal
+    python -m pytest test/test_dashboard_ui.py -v -s
+
+Functions
+---------
+sample_df
+    Create a fake dataframe for testing 
+sample_button_values
+    Create a fake dictionary associated with the dataframe with all True values
+false_button_values
+    Create a fake dictionary with all False or impossible values
+sample_time_df
+    Create a fake dictionary with all possible pairs of time range values
+
+test_smoke_data_filter
+    Run data_filter with sample_df to ensure data_filter returns no errors
+test_oneshot_invalid_dataframe
+    Run data_filter with string input instead of data frame to test for correctly
+    raising TypeError about incorrect parameter type
+test_edgecase_no_variables_selected
+    Run data_filter with all false categorical and impossible time numeric inputs
+    to test for correctly raising UserWarning about false inputs
+test_pattern_time_of_day
+    Run data_filter with all possible time pairing numeric inputs to ensure correctly
+    outputting a real data frame in all real pairings (including one impossible pairing)
+
+Notes
+-----
+fake dataframes will need to be updated as data_filter incorporates new filter variables
+"""
+
 import pandas as pd
 import pytest
 from crashlens.dashboard_ui import data_filter
