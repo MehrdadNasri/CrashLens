@@ -40,7 +40,7 @@ CrashLens is a python application that was designed to visualize and analyze tra
 ### Contributions
 | Team Member| Contributions |
 | --- | --- | 
-| Nick Shepard | Created download/merging scripts to match gridded weather data to individual crashes, and analyze those data. Responsible for weather.py, test_weather.py, and contributions to data.py and analyzing_routes.py. |
+| Nick Shepard | Created download/merging scripts to match gridded weather data to individual crashes, and analyze those data. Responsible for weather.py, test_weather.py, crash_weather.csv.gz, and contributions to data.py and analyzing_routes.py. |
 | Ellington Chen | Designed user-interactive data filtering interface and worked on general streamlit interface. Responsible for modules test_dashboard_ui.py, "User interactive data filter settings" section in dashboard_ui.py, and display components and filter_interface in dashboard.py | 
 | Mehrdad Nasri | .. | 
 | Toireasa-Marie O'Rourke | .. | 
