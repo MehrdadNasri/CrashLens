@@ -6,7 +6,20 @@ import calendar
 from crashlens import analyzing_routes as ar
 from crashlens import visualizing_route_stats as vr
 
+# User interactive data filter settings
+
 def road_user_row():
+    ''' 
+    Creates an interface for selective filtering by road user type and returns inputs
+
+    Returns
+    -------
+        dict: road user type checkbox values:
+            - All (bool): All road user types 
+            - VEHCOUNT (bool): Car road user type
+            - PEDCYLCOUNT (bool): Cyclist/Biker road user type
+            - PEDCOUNT (bool): Pedestrian road user type
+    '''
     with st.container(horizontal = True):
         st.markdown("**Road User**")
         all_road_users = st.checkbox("All", value = True, key="all_road_users")
@@ -27,6 +40,18 @@ def road_user_row():
     return states
 
 def severity_row():
+    ''' 
+    Creates an interface for selective filtering by crash severity type and returns inputs
+
+    Returns
+    -------
+        dict: road user type checkbox values:
+            - All (bool): All severity types 
+            - Property Damage Only Collision (bool): Property damage only severity type
+            - Injury Collision (bool): Injury severity type
+            - Serious Injury Collision (bool): Serious injury severity type
+            - Fatal Collision (bool): Fatal severity type
+        '''
     with st.container(horizontal = True):
         st.markdown("**Crash Severity**")
         all_crash_types = st.checkbox("All", value = True, key="all_crash_types")
@@ -49,6 +74,21 @@ def severity_row():
     return states
 
 def day_of_week_row():
+    ''' 
+    Creates an interface for selective filtering by day of week and returns inputs
+
+    Returns
+    -------
+        dict: road user type checkbox values:
+            - All (bool): All days of week
+            - Monday (bool): Monday only
+            - Tuesday (bool): Tuesday only
+            - Wednesday (bool): Wednesday only
+            - Thursday (bool): Thursday only
+            - Friday (bool): Friday only
+            - Saturday (bool): Saturday only
+            - Sunday (bool): Sunday only
+        '''
     with st.container(horizontal = True):
         st.markdown("**Day of the Week**")
         all_days_of_week = st.checkbox("All", value = True, key = "all_days_of_week")
@@ -79,9 +119,17 @@ def day_of_week_row():
 
 
 def time_row():
-     st.markdown("**Time of Day**")
-     min_hour, max_hour = st.slider("Time of Day", min_value=0, max_value=24, value=(0, 24), step=1, key = "time_slider", label_visibility="collapsed")
-     return list(range(min_hour, max_hour + 1))
+    ''' 
+    Creates an interface for selective filtering by a range of time of day and returns inputs
+
+    Returns
+    -------
+        list (int):
+            Sequential integer list inclusive over the minimum and maximum hour interval selected
+        '''
+    st.markdown("**Time of Day**")
+    min_hour, max_hour = st.slider("Time of Day", min_value=0, max_value=24, value=(0, 24), step=1, key = "time_slider", label_visibility="collapsed")
+    return list(range(min_hour, max_hour + 1))
 
 def data_filter(df, filter_states):
     """
@@ -103,12 +151,25 @@ def data_filter(df, filter_states):
         Data frame containin crash records combined with weather data with rows
         filtered by the data with columns containing values associated with 
         checked variable buttons/boxes.
+
+    Raises
+    -----
+    TypeError
+        If the dataframe is not a dataframe type
+    ValueError
+        If any of the int elements in the list output from time_row is outside the range of 0 to 24 inclusive
+
+    Warns
+    -----
+    UserWarning
+        If any of the categorical types have no data filtering option selected (all bool = False)
     """
     if not isinstance(df, pd.DataFrame):
         raise TypeError(f"Expected a Polars DataFrame, got {type(df).__name__} instead.")
 
     filtered_df = df.copy()
 
+    # Categorical data type filtering
     for category, category_states in filter_states["categorical"].items():
         if not any(category_states.values()):
             warnings.warn(f"No options selected for {category}.",UserWarning)
@@ -128,7 +189,7 @@ def data_filter(df, filter_states):
         elif category == "day_of_week":
             filtered_df = filtered_df[filtered_df["crash_day"].isin(selected)]
     
-    # Numerical filtering
+    # Numerical data type filtering
     for category, category_states in filter_states["numeric"].items():
         if any(hour < 0 or hour > 24 for hour in category_states):
             raise ValueError("Time inputs must be between 0 and 24.")
