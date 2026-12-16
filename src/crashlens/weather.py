@@ -327,6 +327,7 @@ def add_weather(crashes, weather=None):
         take our downloaded weather data and merge it with crashes, or nan when we have no weather data.
 
         PARAMETERS: crashes (df of crash data), weather (df of weather data, or check for saved weather data with read_weather())
+        RETURNS:    merged df with crash data and weather data
     """
     weather = read_weather() if weather is None else weather
 

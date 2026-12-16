@@ -314,7 +314,7 @@ def compare_wet_share(routes_df, incidents_df):
 
 def compare_injury_rate_by_wetness(routes_df, incidents_df):
     """
-        Count injuries of each route, for dry or wet conditions.
+        Count dry and wet conditions for each route, and count injuries for each condition.
 
         PARAMETERS: routes_df (pd df of 3 route options), incidents_df (pd df of collison/weather data)
         RETURNS:    result (pd df with how many injuries occurred after dry or wet conditions, for each of the 3 routes)

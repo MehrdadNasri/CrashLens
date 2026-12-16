@@ -196,6 +196,7 @@ def plot_weather_bins(counts, route_colors, title, axis_label):
 
         PARAMETERS: counts (pd df of collision counts for each route), route_colors (colors for each route),
         title (title of this chart), axis_label (label of x axis)
+        RETURNS:    formatted plotly bar graph
     """
 
     if counts.empty or counts.to_numpy().sum() == 0:
