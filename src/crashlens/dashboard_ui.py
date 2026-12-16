@@ -14,11 +14,12 @@ def road_user_row():
 
     Returns
     -------
-        dict: road user type checkbox values:
-            - All (bool): All road user types 
-            - VEHCOUNT (bool): Car road user type
-            - PEDCYLCOUNT (bool): Cyclist/Biker road user type
-            - PEDCOUNT (bool): Pedestrian road user type
+        dict [str, bool]: 
+            road user type checkbox values:
+            - All: All road user types 
+            - VEHCOUNT: Car road user type
+            - PEDCYLCOUNT: Cyclist/Biker road user type
+            - PEDCOUNT: Pedestrian road user type
     """
     with st.container(horizontal = True):
         st.markdown("**Road User**")
@@ -45,12 +46,13 @@ def severity_row():
 
     Returns
     -------
-        dict: road user type checkbox values:
-            - All (bool): All severity types 
-            - Property Damage Only Collision (bool): Property damage only severity type
-            - Injury Collision (bool): Injury severity type
-            - Serious Injury Collision (bool): Serious injury severity type
-            - Fatal Collision (bool): Fatal severity type
+        dict [str,bool]:
+            Road user type checkbox values:
+            - All: All severity types 
+            - Property Damage Only Collision: Property damage only severity type
+            - Injury Collision: Injury severity type
+            - Serious Injury Collision: Serious injury severity type
+            - Fatal Collision: Fatal severity type
     """
     with st.container(horizontal = True):
         st.markdown("**Crash Severity**")
@@ -79,15 +81,16 @@ def day_of_week_row():
 
     Returns
     -------
-        dict: road user type checkbox values:
-            - All (bool): All days of week
-            - Monday (bool): Monday only
-            - Tuesday (bool): Tuesday only
-            - Wednesday (bool): Wednesday only
-            - Thursday (bool): Thursday only
-            - Friday (bool): Friday only
-            - Saturday (bool): Saturday only
-            - Sunday (bool): Sunday only
+        dict [str,bool]: 
+            road user type checkbox values:
+            - All: All days of week
+            - Monday: Monday only
+            - Tuesday: Tuesday only
+            - Wednesday: Wednesday only
+            - Thursday: Thursday only
+            - Friday: Friday only
+            - Saturday: Saturday only
+            - Sunday: Sunday only
     """
     with st.container(horizontal = True):
         st.markdown("**Day of the Week**")
