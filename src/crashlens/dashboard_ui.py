@@ -301,6 +301,23 @@ def temporal_interface(routes_df, incidents_df, route_colors):
     display_specified_figure(daily_fig, "daily_trends")
 
 def weather_interface(routes_df, incidents_df, route_colors):
+    """
+    Output weather plots on the site's dashboard under 'statistics overview', for a given 3 routes.
+
+    Parameters
+    ----------
+    routes_df : pandas.DataFrame
+        three route options
+    incidents_df : pandas.DataFrame
+        collisions/weather data along those routes
+    route_colors : dict
+        colors for each route
+
+    Returns
+    -------
+    None
+        technichally no returns; calls functions from analyzing_routes.py and visualizing_route_stats.py to display plots.
+    """
 
     st.subheader("Weather Conditions")
 

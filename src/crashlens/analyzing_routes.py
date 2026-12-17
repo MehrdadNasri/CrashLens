@@ -237,7 +237,19 @@ WIND_LABELS = ["Calm (gusts <15 kt)", "Breezy (15-25 kt)", "Windy (gusts >=25 kt
 
 
 def add_weather_bins(incidents_df):
-    """TODO"""
+    """
+    Separate incidents into bins based on meteorology.
+
+    Parameters
+    ----------
+    incidents_df : pandas.DataFrame
+        collison/weather data
+
+    Returns
+    -------
+    pandas.DataFrame
+        same df, sorted into bins for each meteorological threshold
+    """
     df = incidents_df.copy()
     df["precip_bin"] = pd.cut(df["precip"], [-np.inf, WET_THRESHOLD_IN, 0.05, 0.10, np.inf],
                               labels=PRECIP_LABELS, right=False)
@@ -248,6 +260,25 @@ def add_weather_bins(incidents_df):
 
 
 def compare_bins(routes_df, incidents_df, column, labels):
+    """
+    For a certain meterological variable, count how many incidents in those 3 routes fell into each bin
+
+    Parameters
+    ----------
+    routes_df : pandas.DataFrame
+        3 route options
+    incidents_df : pandas.DataFrame
+        collison/weather data
+    column : str
+        meteorological variable
+    labels : list of str
+        qualitative labels + thresholds for that variable
+
+    Returns
+    -------
+    pandas.DataFrame
+        counts of how many incidents in each route fell into each bin, for that weather variable
+    """
     incidents = add_weather_bins(incidents_df).dropna(subset=[column])
     incidents[column] = incidents[column].astype(str)
     counts = compare_categories(routes_df, incidents, column)
@@ -255,18 +286,78 @@ def compare_bins(routes_df, incidents_df, column, labels):
 
 
 def compare_precipitation(routes_df, incidents_df):
+    """
+    Bin incidents by precipitation thresholds
+
+    Parameters
+    ----------
+    routes_df : pandas.DataFrame
+        3 route options
+    incidents_df : pandas.DataFrame
+        collison/weather data
+
+    Returns
+    -------
+    pandas.DataFrame
+        counts of how many incidents in each route fell into which precipitation bin
+    """
     return compare_bins(routes_df, incidents_df, "precip_bin", PRECIP_LABELS)
 
 
 def compare_temperature(routes_df, incidents_df):
+    """
+    Bin incidents by temperature thresholds
+
+    Parameters
+    ----------
+    routes_df : pandas.DataFrame
+        3 route options
+    incidents_df : pandas.DataFrame
+        collison/weather data
+
+    Returns
+    -------
+    pandas.DataFrame
+        counts of how many incidents in each route fell into which temperature bin
+    """
     return compare_bins(routes_df, incidents_df, "temp_bin", TEMP_LABELS)
 
 
 def compare_wind(routes_df, incidents_df):
+    """
+    Bin incidents by wind thresholds
+
+    Parameters
+    ----------
+    routes_df : pandas.DataFrame
+        3 route options
+    incidents_df : pandas.DataFrame
+        collison/weather data
+
+    Returns
+    -------
+    pandas.DataFrame
+        counts of how many incidents in each route fell into which wind bin
+    """
     return compare_bins(routes_df, incidents_df, "wind_bin", WIND_LABELS)
 
 
 def compare_wet_share(routes_df, incidents_df):
+    """
+    Calculate fraction of incidents before which rain recently fell (measurable rain in the prior 6 hours).
+
+    Parameters
+    ----------
+    routes_df : pandas.DataFrame
+        3 route options
+    incidents_df : pandas.DataFrame
+        collison/weather data
+
+    Returns
+    -------
+    summary : pandas.DataFrame
+        how many, and what fraction of crashes for each route had at least 0.01 inches of rain in the prior 6 hours
+    """
     incidents = add_weather_bins(incidents_df).drop_duplicates(subset=["route_id", "INCKEY"])
     incidents = incidents.dropna(subset=["wet_recent"])
     grouped = incidents.groupby("route_id")["wet_recent"]
@@ -277,6 +368,21 @@ def compare_wet_share(routes_df, incidents_df):
 
 
 def compare_injury_rate_by_wetness(routes_df, incidents_df):
+    """
+    Count dry and wet conditions for each route, and count injuries for each condition.
+
+    Parameters
+    ----------
+    routes_df : pandas.DataFrame
+        3 route options
+    incidents_df : pandas.DataFrame
+        collison/weather data
+
+    Returns
+    -------
+    result : pandas.DataFrame
+        how many injuries occurred after dry or wet conditions, for each of the 3 routes
+    """
     incidents = add_weather_bins(incidents_df).drop_duplicates(subset=["route_id", "INCKEY"])
     incidents = incidents.dropna(subset=["wet_recent"])
     incidents["injury"] = incidents["SEVERITYDESC"].isin(INJURY_SEVERITIES)
@@ -295,6 +401,21 @@ def compare_injury_rate_by_wetness(routes_df, incidents_df):
 
 
 def weather_coverage(routes_df, incidents_df):
+    """
+    Count how many collisions in each of the 3 routes have missing weather data.
+
+    Parameters
+    ----------
+    routes_df : pandas.DataFrame
+        3 route options
+    incidents_df : pandas.DataFrame
+        collison/weather data
+
+    Returns
+    -------
+    pandas.DataFrame
+        number of collisions with missing weather (no model data, or no incident time) in those 3 routes.
+    """
     incidents = incidents_df.drop_duplicates(subset=["route_id", "INCKEY"])
     grouped = incidents.assign(missing=incidents["t2m"].isna()).groupby("route_id")["missing"]
     coverage = pd.DataFrame({"collisions": grouped.size(), "missing_weather": grouped.sum()})

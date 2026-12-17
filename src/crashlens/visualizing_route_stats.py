@@ -191,6 +191,25 @@ def plot_daily_trends(daily_trends, route_colors):
 
 ### WEATHER FIGURES ###
 def plot_weather_bins(counts, route_colors, title, axis_label):
+    """
+    helper function for other weather plotting functions, to make a bar graph comparing collisions in the 3 routes under certain conditions.
+
+    Parameters
+    ----------
+    counts : pandas.DataFrame
+        collision counts for each route
+    route_colors : dict
+        colors for each route
+    title : str
+        title of this chart
+    axis_label : str
+        label of x axis
+
+    Returns
+    -------
+    plotly.graph_objects.Figure or None
+        formatted plotly bar graph
+    """
 
     if counts.empty or counts.to_numpy().sum() == 0:
         return None
@@ -207,19 +226,79 @@ def plot_weather_bins(counts, route_colors, title, axis_label):
 
 
 def plot_precipitation(precip_counts, route_colors):
+    """
+    Plot bar graph of collisions in each precipitation bin, for each route.
+
+    Parameters
+    ----------
+    precip_counts : pandas.DataFrame
+        how many collisions in each precip bin for each route
+    route_colors : dict
+        colors for routes
+
+    Returns
+    -------
+    plotly.graph_objects.Figure or None
+        formatted plotly bar graph
+    """
     return plot_weather_bins(precip_counts, route_colors,
                              "Collisions by Precipitation (hour before crash)", "Precipitation")
 
 
 def plot_temperature(temp_counts, route_colors):
+    """
+    Plot bar graph of collisions in each temperature bin, for each route.
+
+    Parameters
+    ----------
+    temp_counts : pandas.DataFrame
+        how many collisions in each temperature bin for each route
+    route_colors : dict
+        colors for routes
+
+    Returns
+    -------
+    plotly.graph_objects.Figure or None
+        formatted plotly bar graph
+    """
     return plot_weather_bins(temp_counts, route_colors, "Collisions by Temperature", "Temperature")
 
 
 def plot_wind(wind_counts, route_colors):
+    """
+    Plot bar graph of collisions in each wind bin, for each route.
+
+    Parameters
+    ----------
+    wind_counts : pandas.DataFrame
+        how many collisions in each wind bin for each route
+    route_colors : dict
+        colors for routes
+
+    Returns
+    -------
+    plotly.graph_objects.Figure or None
+        formatted plotly bar graph
+    """
     return plot_weather_bins(wind_counts, route_colors, "Collisions by Wind Gusts", "Wind gusts")
 
 
 def plot_injury_rate_by_wetness(injury_rates, route_colors):
+    """
+    Plot bar graph of percentages of collisions for each route that had an injury, binned by measurable precip in the prior 6 hours
+
+    Parameters
+    ----------
+    injury_rates : pandas.DataFrame
+        how many collisions had an injury after yes/no measurable precip in prior 6 hours, for each route
+    route_colors : dict
+        colors for routes
+
+    Returns
+    -------
+    plotly.graph_objects.Figure or None
+        formatted plotly bar graph
+    """
 
     if injury_rates.empty or injury_rates[["dry_count", "wet_count"]].to_numpy().sum() == 0:
         return None
