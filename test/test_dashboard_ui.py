@@ -20,7 +20,10 @@ sample_time_df
 
 test_smoke_data_filter
     Run data_filter with sample_df to ensure data_filter returns no errors
-test_oneshot_invalid_dataframe
+test_one_shot_subset_df
+    Choose sample_df as the base df and create filtered df from 
+    sample_button_values(0,10) and check if the filtered df is a subset of the base df
+test_edgecase_string_parameter_invalid_dataframe
     Run data_filter with string input instead of data frame to test for correctly
     raising TypeError about incorrect parameter type
 test_edgecase_no_variables_selected
@@ -83,17 +86,46 @@ def sample_time_df():
     })
 
 def test_smoke_data_filter():
+    '''
+    author: ellington-chen1
+    reviewer: toireasamarie
+    category: smoke test
+    '''
     df = sample_df()
     data_filter(df,sample_button_values(0,24))
     return
 
-def test_oneshot_invalid_dataframe():
+def test_one_shot_subset_df():
+    '''
+    author: ellington-chen1
+    reviewer: toireasamarie
+    category: one shot test
+    '''
+    df = sample_df()
+    filtered_df = data_filter(df,sample_button_values(0,10))
+    assert len(filtered_df.merge(df)) == len(filtered_df)
+    assert len(filtered_df) == 2
+
+    expected_filtered_df = df.iloc[[1, 2]]
+    pd.testing.assert_frame_equal(filtered_df, expected_filtered_df)
+
+def test_edgecase_string_parameter_invalid_dataframe():
+    '''
+        author: ellington-chen1
+        reviewer: toireasamarie
+        category: edge case test
+        '''
     string = "abc"
     with pytest.raises(TypeError) as error:
         data_filter(string, sample_button_values(0,24))
     print("visually check if error return is correct:", error.value)
 
 def test_edgecase_no_variables_selected():
+    '''
+        author: ellington-chen1
+        reviewer: toireasamarie
+        category: edge case test
+        '''
     df = sample_df()
     with pytest.warns(UserWarning) as warning:
         data_filter(df, false_button_values())
@@ -101,6 +133,11 @@ def test_edgecase_no_variables_selected():
 
 time_pairs = list(combinations_with_replacement(range(25), 2))
 def test_pattern_time_of_day():
+    '''
+        author: ellington-chen1
+        reviewer: toireasamarie
+        category: pattern test
+        '''
     df = sample_time_df()
 
     for min_hour,max_hour in time_pairs:
