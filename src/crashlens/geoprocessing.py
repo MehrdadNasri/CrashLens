@@ -144,21 +144,15 @@ def filter_collisions(df, mode="all"):
     Parameters
     ----------
     df : pandas.DataFrame
-        Collision records containing the relevant count column (PEDCOUNT,
-        PEDCYLCOUNT, or VEHCOUNT).
+        Collision records containing columns PEDCOUNT,
+        PEDCYLCOUNT, and VEHCOUNT
     mode : str, default="all"
-        "walking", "cycling", "driving", or "all". A specific mode keeps
-        collisions whose corresponding count is greater than zero.
+        "walking", "cycling", "driving", or "all"
 
     Returns
     -------
     pandas.DataFrame
-        Copy of the filtered collision records.
-
-    Raises
-    ------
-    ValueError
-        If mode is not supported.
+        Copy of the filtered collision data
     """
 
     if mode == "all":
