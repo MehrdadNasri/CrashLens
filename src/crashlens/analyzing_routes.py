@@ -31,6 +31,11 @@ def compare_routes(routes_df, incidents_df):
         - collisions_per_distance_m: Number of collisions divided by the route distance_m
 
     """ 
+    if "route_id" not in routes_df.columns:
+        raise ValueError("routes_df must contain a route_id column")
+    if "route_id" not in incidents_df.columns:
+        raise ValueError("incidents_df must contain a route_id column")
+    
     summary = routes_df.copy()
     counts = incidents_df.groupby("route_id")["INCKEY"].nunique()
     summary["collision_count"] = (summary["route_id"].map(counts).fillna(0).astype(int))

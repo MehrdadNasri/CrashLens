@@ -6,7 +6,9 @@ from crashlens import analyzing_routes as ar
 routes = ["A", "B"]
 
 def make_sample_routes_df(routes):
-    """Making a sample Routes dataframe with the 2 route ID's, a distance, and an estimated time"""
+    """
+    Making a sample Routes dataframe with the 2 route ID's, a distance, 
+    and an estimated time"""
     routes_df = pd.DataFrame({
         "route_id": routes,
         "distance_mi": [5.32, 4.32],
@@ -16,7 +18,7 @@ def make_sample_routes_df(routes):
 def make_incidents_along_routes_df():
     """Pulling from the crash dataset, making a sample dataframe of sample rows/columns to test functions against.
     Even though some rows are not used in the tests so far, they are kept for future testing purposes
-      when we implement more functions. """
+      when we implement more functions."""
     incidents_df = pd.DataFrame({
         "INCKEY": [1177, 44400, 374489, 384757, 44200, 31800],
         "longitude": [-122.334, -122.345, -122.383, -122.304, -122.331, -122.313],
@@ -48,7 +50,12 @@ def make_incidents_along_routes_df():
 
 
 def test_smoke():
-    """Testing that all functions that compare different statistics in our dataset work. """
+    """
+    author: toireasamarie
+    reviewer: Ellington-Chen1
+    category: smoke test
+    
+    Testing that all functions that compare different statistics in our dataset work. """
     routes_df = make_sample_routes_df(routes)
     incidents_df = make_incidents_along_routes_df()
 
@@ -63,9 +70,14 @@ def test_smoke():
     return
     
 def test_oneshot_compare_routes():
-    """Testing the collision counts along each route. 
-      There are 3 assigned to Route A, and 3 assigned in Route B,
-      so it should return [3,3]"""
+    """
+    author: toireasamarie
+    reviewer: Ellington-Chen1
+    category: one shot test
+
+    Testing the collision counts along each route. 
+    There are 3 assigned to Route A, and 3 assigned in Route B,
+    so it should return [3,3]"""
     
     routes_df = make_sample_routes_df(routes)
     incidents_df = make_incidents_along_routes_df()
@@ -76,24 +88,31 @@ def test_oneshot_compare_routes():
 
 
 def test_edge_compare_routes():
-    """ This edge case is testing if a route doesn't have any collisions, 
-    will the function correctly assign 0 to the collision count? And will the collisions per distance also be 0?
-    
-    We set all the route_id's to along Route A so that Route B does not have any collisions. 
     """
-
+    author: toireasamarie
+    reviewer: Ellington-Chen1
+    category: edge test
+    
+    This edge case is testing if the compare_routes function generates a ValueError
+    when the incidents_df does not have a route_id column present. 
+    """
     routes_df = make_sample_routes_df(routes)
     incidents_df = make_incidents_along_routes_df()
 
-    incidents_df = incidents_df[incidents_df["route_id"] == "A"]
-    summary = ar.compare_routes(routes_df, incidents_df)
-    assert summary["collision_count"].tolist() == [3, 0]
-    assert summary["collisions_per_distance_mi"].tolist() == pytest.approx([3 / 5.32, 0])
+    incidents_df = incidents_df.drop(columns=["route_id"])
+
+    with pytest.raises(ValueError, match="incidents_df must contain a route_id column"):
+        ar.compare_routes(routes_df, incidents_df)
     return
 
 
 def test_pattern_collision_count():
-    """This is a pattern test that uses the known relationship between 
+    """
+    author: toireasamarie
+    reviewer: Ellington-Chen1
+    category: pattern test
+    
+    This is a pattern test that uses the known relationship between 
     collision count and collisions per distance when we hold distance constant. 
     As we multiply the number of incidents along a route but keep distance constant, 
     the collisions per distance should increase. 

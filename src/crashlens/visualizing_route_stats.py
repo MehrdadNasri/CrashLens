@@ -5,7 +5,19 @@ import plotly.express as px
 
 
 def get_route_colors(routes_df):
-    """TODO"""
+    """
+    Creates and assigns each route a color that is used for visualization purposes. 
+
+    Parameters
+    ----------
+    routes_df : pandas.DataFrame
+        Dataframe containing a 'route_id' column identifying each route.
+
+    Returns
+    --------
+    dict of str to str
+        A dictonary that maps route identifiers (like route A, B,C or route 1,2,3) to  color codes.
+    """
     colors = ['#1f77b4', '#ff7f0e',  "#5ace5a", "#cb97e9"]
     route_colors = {}
     for i, route in enumerate(routes_df["route_id"]):
@@ -13,7 +25,19 @@ def get_route_colors(routes_df):
     return route_colors
 
 def format_figure(fig):
-    """TODO """
+    """
+    Creates and applies the same formatting options to all figures that are plotted using Plotly.
+
+    Parameters
+    ----------
+    fig : plotly.graph_objects.Figure
+        A figure that is in need of formatting. 
+
+    Returns
+    -------
+    plotly.graph_objects.Figure
+        A figure that is formatted with a specified height, legend position, title, and y-axis range that includes zero.
+    """
     fig.update_layout(
         height=400,
         legend_title_text="Route",
@@ -25,8 +49,23 @@ def format_figure(fig):
 
 ### ROUTE OVERVIEW FIGURES ###
 def plot_total_collisions(summary, route_colors):
-    """TODO"""
+    """
+    Creates a bar chart which compares the amount of total collisions along routes.
 
+    Parameters
+    ----------
+    summary : pandas.DataFrame
+        The dataframe that contains one row per route and includes the columns
+        'route_id' and 'collision_count'.
+    route_colors : dict of str to str
+        A dictionary that maps route identifiers to color codes.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure or None
+        A bar chart showing the total number of collisions for each
+        route, or None if summary is empty.
+    """
     if summary.empty:
         return None
     data = summary.copy()
@@ -43,8 +82,23 @@ def plot_total_collisions(summary, route_colors):
 
 
 def plot_collisions_per_distance_mi(summary, route_colors):
-    """TODO"""
+    """
+    Creates a bar chart which compares the amount of collisions per mile across routes.
 
+    Parameters
+    ----------
+    summary : pandas.DataFrame
+        The dataframe that contains one row per route and includes the columns
+        'route_id' and 'collision_count'.
+    route_colors : dict of str to str
+        A dictionary that maps route identifiers to color codes.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure or None
+        A bar chart that shows the number of collisions per mile for each
+        route, or None if summary is empty.
+    """
     if summary.empty:
         return None
     data = summary.copy()
@@ -61,7 +115,23 @@ def plot_collisions_per_distance_mi(summary, route_colors):
 
  
 def plot_severity(severity, route_colors):
-    """TODO"""
+    """
+    Creates a grouped bar chart that compares collision severity along routes.
+
+    Parameters
+    ----------
+    severity : pandas.DataFrame
+        A dataframe with by route identifiers as indices and columns with
+        collision severity categories with values representing collision counts.
+    route_colors : dict of str to str
+        A dictionary that maps route identifiers to color codes.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure or None
+        A grouped bar chart that shows the  number of collisions by severity category
+        for each route, or None if severity is empty.
+    """
 
     if severity.empty:
         return None
@@ -80,7 +150,23 @@ def plot_severity(severity, route_colors):
 
 
 def plot_casualties(casualties, route_colors):
-    """TODO"""
+    """
+    Creates a grouped bar chart that shows the number of recorded casualties along routes.
+
+    Parameters
+    ----------
+    casualties : pandas.DataFrame
+        A dataframe with route identifiers as incides, along with columns 'INJURIES',
+        'SERIOUSINJURIES', and 'FATALITIES' containing casualty counts.
+    route_colors : dict of str to str
+        A dictionary that maps route identifiers to color codes.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure or None
+        A grouped bar chart which shows the number of recorded injuries, serious injuries,
+        and fatalities for each route, or None if casualties is empty.
+    """
 
     if casualties.empty:
         return None
@@ -104,7 +190,23 @@ def plot_casualties(casualties, route_colors):
 
 
 def plot_annual_trends(annual_trends, route_colors):
-    """TODO"""
+    """
+    Creates a line chart that shows annual collision counts along routes.
+
+    Parameters
+    ----------
+    annual_trends : pandas.DataFrame
+        A dataframe with route identifiers as indices, and columns as
+        years with values showing annual collision counts.
+    route_colors : dict of str to str
+        A dictionary that mpas route identifiers to color codes.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure or None
+        A line graph which shows the annual collision counts for each route in
+        chronological order, or None if annual_trends is empty.
+    """
 
     if annual_trends.empty:
         return None
@@ -126,7 +228,23 @@ def plot_annual_trends(annual_trends, route_colors):
 
 
 def plot_monthly_trends(monthly_trends, route_colors):
-    """TODO"""
+    """
+    Creates a line chart that compares monthly collision counts across routes.
+
+    Parameters
+    ----------
+    monthly_trends : pandas.DataFrame
+        A dataframe with route identifiers as indices, and columns with
+        months as integers from 1 to 12 that have values showing monthly collision counts.
+    route_colors : dict of str to str
+        A dictionary that maps route identifiers to color codes.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure or None
+        A line graph that shows the monthly collision counts along each route,
+        with abbreviated month names, or None if monthly_trends is empty.
+    """
 
     if monthly_trends.empty:
         return None
@@ -153,7 +271,23 @@ def plot_monthly_trends(monthly_trends, route_colors):
 
 
 def plot_seasonal_trends(seasonal_trends, route_colors):
-    """TODO"""
+    """
+    Creates a grouped bar chart that compars the number of collisions by season along routes. 
+
+    Parameters
+    ----------
+    seasonal_trends : pandas.DataFrame
+        A dataframe with route identifiers as incides, and columns with
+        seasons and values showcasing the seasonal collision counts.
+    route_colors : dict of str to str
+        A dictionary that maps route identifiers to color codes.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure or None
+        A grouped bar chart which shows the seasonal collision counts for each
+        route, or None if seasonal_trends is empty.
+    """
 
     if seasonal_trends.empty:
         return None
@@ -171,8 +305,24 @@ def plot_seasonal_trends(seasonal_trends, route_colors):
 
 
 def plot_daily_trends(daily_trends, route_colors):
-    """TODO"""
+    """
+    Creates a grouped bar chart that shows the number of collisions by day of week
+    along routes.
 
+    Parameters
+    ----------
+    daily_trends : pandas.DataFrame
+        A dataframe with identifiers as indices, and columns with
+        days of the week that hvae values showing collision counts on those days.
+    route_colors : dict of str to str
+        A dictionary that maps route identifiers to color codes.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure or None
+        A grouped bar chart which shows the collision counts by day of week
+        for each route, or None if daily_trends is empty.
+    """
     if daily_trends.empty:
         return None
     data = daily_trends.T.copy()
@@ -191,25 +341,6 @@ def plot_daily_trends(daily_trends, route_colors):
 
 ### WEATHER FIGURES ###
 def plot_weather_bins(counts, route_colors, title, axis_label):
-    """
-    helper function for other weather plotting functions, to make a bar graph comparing collisions in the 3 routes under certain conditions.
-
-    Parameters
-    ----------
-    counts : pandas.DataFrame
-        collision counts for each route
-    route_colors : dict
-        colors for each route
-    title : str
-        title of this chart
-    axis_label : str
-        label of x axis
-
-    Returns
-    -------
-    plotly.graph_objects.Figure or None
-        formatted plotly bar graph
-    """
 
     if counts.empty or counts.to_numpy().sum() == 0:
         return None
@@ -226,79 +357,19 @@ def plot_weather_bins(counts, route_colors, title, axis_label):
 
 
 def plot_precipitation(precip_counts, route_colors):
-    """
-    Plot bar graph of collisions in each precipitation bin, for each route.
-
-    Parameters
-    ----------
-    precip_counts : pandas.DataFrame
-        how many collisions in each precip bin for each route
-    route_colors : dict
-        colors for routes
-
-    Returns
-    -------
-    plotly.graph_objects.Figure or None
-        formatted plotly bar graph
-    """
     return plot_weather_bins(precip_counts, route_colors,
                              "Collisions by Precipitation (hour before crash)", "Precipitation")
 
 
 def plot_temperature(temp_counts, route_colors):
-    """
-    Plot bar graph of collisions in each temperature bin, for each route.
-
-    Parameters
-    ----------
-    temp_counts : pandas.DataFrame
-        how many collisions in each temperature bin for each route
-    route_colors : dict
-        colors for routes
-
-    Returns
-    -------
-    plotly.graph_objects.Figure or None
-        formatted plotly bar graph
-    """
     return plot_weather_bins(temp_counts, route_colors, "Collisions by Temperature", "Temperature")
 
 
 def plot_wind(wind_counts, route_colors):
-    """
-    Plot bar graph of collisions in each wind bin, for each route.
-
-    Parameters
-    ----------
-    wind_counts : pandas.DataFrame
-        how many collisions in each wind bin for each route
-    route_colors : dict
-        colors for routes
-
-    Returns
-    -------
-    plotly.graph_objects.Figure or None
-        formatted plotly bar graph
-    """
     return plot_weather_bins(wind_counts, route_colors, "Collisions by Wind Gusts", "Wind gusts")
 
 
 def plot_injury_rate_by_wetness(injury_rates, route_colors):
-    """
-    Plot bar graph of percentages of collisions for each route that had an injury, binned by measurable precip in the prior 6 hours
-
-    Parameters
-    ----------
-    injury_rates : pandas.DataFrame
-        how many collisions had an injury after yes/no measurable precip in prior 6 hours, for each route
-    route_colors : dict
-        colors for routes
-
-    Returns
-    -------
-    plotly.graph_objects.Figure or None
-        formatted plotly bar graph
-    """
 
     if injury_rates.empty or injury_rates[["dry_count", "wet_count"]].to_numpy().sum() == 0:
         return None
