@@ -1,6 +1,6 @@
  # CrashLens
 ### Visualizing Traffic Crashes to Improve Public Safety Awareness.
-CrashLens is a python application that was designed to visualize and analyze traffic collision data in Seattle, Washington. The package connects records of traffic collision data with geospatial and weather data to help users explore patterns associated with collisions, identify safer alternative routes, and improve public safety awareness. In addition, it is integrated with streamlit to provide a web-based platform for users to explore visualizations and analyses. You can access the website here: [insert link]. 
+CrashLens is a python application that was designed to visualize and analyze traffic collision data in Seattle, Washington. The package connects records of traffic collision data with geospatial and weather data to help users explore patterns associated with collisions, identify safer alternative routes, and improve public safety awareness. In addition, it is integrated with streamlit to provide a web-based platform for users to explore visualizations and analyses. You can access the website here: [[insert link]](https://crashlens-tmfxscvzm2zj3mai6jhsi2.streamlit.app/dashboard). 
 
 ### Intended Audience
 * Seattle residents
@@ -43,8 +43,10 @@ CrashLens is a python application that was designed to visualize and analyze tra
 | Nick Shepard | Created download/merging scripts to match gridded weather data to individual crashes, and analyze those data. Responsible for weather.py, test_weather.py, crash_weather.csv.gz, and contributions to data.py and analyzing_routes.py. |
 | Ellington Chen | Designed user-interactive data filtering interface and worked on general streamlit interface. Responsible for modules test_dashboard_ui.py, "User interactive data filter settings" section in dashboard_ui.py, and display components and filter_interface in dashboard.py | 
 | Mehrdad Nasri | .. | 
-| Toireasa-Marie O'Rourke | .. | 
+| Toireasa-Marie O'Rourke | Created functions that analyze and visualize route statistics along routes, and integrated these functions into streamlit. Responsible for the following modules: analyzing_routes.py, visualizing_route_stats.py, as well as the visualization functions in dashboard_ui.py. | 
 | Miguel Antonio Velez | .. | 
 
 ### Generative AI Usage
 * Weather data: used to debug/optimize code for downloading from the OpenMeteo API
+* Analyzing and visualizing routes: used to understand and debug errors associated with adding dependencies and developing the plotting functions. Specifically, it was helpful in understanding how to reformat dataframes to make them more compatible with Plotly Express. For many of the plotting functions in visualizing_route_stats.py, I learned to transpoe the dataframes using .T to allow for collision categories to be displayed along the x-axis, with each route represented by a different colored bar. 
+
