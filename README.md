@@ -11,10 +11,8 @@ CrashLens is a python application that was designed to visualize and analyze tra
 1. Clone the repository
 2. Set up the environment by running the environment.yaml file
    * Using Conda:
-    ```bash
-    conda env create -f environment.yaml
-    conda activate crashlens
-    ```
+      * conda env create -f environment.yaml
+      * conda activate crashlens
 3.  Launch streamlit
     * Run the streamlit application from the root directory. 
     ``` bash
