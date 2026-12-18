@@ -50,4 +50,4 @@ CrashLens is a python application that was designed to visualize and analyze tra
 ### Generative AI Usage
 * Weather data: used to debug/optimize code for downloading from the OpenMeteo API
 * Analyzing and visualizing routes: used to understand and debug errors associated with adding dependencies and developing the plotting functions. Specifically, it was helpful in understanding how to reformat dataframes to make them more compatible with Plotly Express. For many of the plotting functions in visualizing_route_stats.py, I learned to transpoe the dataframes using .T to allow for collision categories to be displayed along the x-axis, with each route represented by a different colored bar. 
-
+* Dashboard interface and checkbox interaction: AI was used to figure out the best practice for preserving and compartmentalizing the user input-interactions with the streamlit buttons (such as in the [variable]_row functions) which produced the nested dictionary "filter states" used in filter_interface and data_filter.
