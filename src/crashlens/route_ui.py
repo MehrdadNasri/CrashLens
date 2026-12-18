@@ -25,7 +25,7 @@ def clear_route_selection():
     st.session_state.route_origin = None
     st.session_state.route_destination = None
     st.session_state.routes_gdf = None
-    #
+    # increments session state when we clear to add new map layers
     st.session_state.route_map_version += 1
 
 
@@ -119,7 +119,7 @@ def route_map_interface(api_key, height=600):
                   key=map_key,
                   height=height,
                   use_container_width=True,
-                  feature_group_to_add=layers, # dynamically supplied routes and markers
+                  feature_group_to_add=layers, # only changes the layers instead of base map
                   returned_objects=["last_clicked"], # only the last click data is returned to python
                   on_change=lambda: handle_map_click(map_key) # what changes on the last click change, expects no params so we wrap in a lambda function
                   )
