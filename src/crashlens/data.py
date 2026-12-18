@@ -32,6 +32,9 @@ def clean_collisions(raw):
     # 1. Drop unused columns. Skip any that are missing from the download.
     df = raw.drop(columns=UNUSED_COLUMNS, errors="ignore")
 
+    if "INCDTTM" not in df.columns:
+        raise ValueError("Missing crash date column in the collision data.")
+
     # 2. Split the date and time. Also get the day of the week from the date. 
     parts = df["INCDTTM"].str.split(n=1)
     df["crash_date"] = pd.to_datetime(parts.str[0], format="%m/%d/%Y")
@@ -48,6 +51,7 @@ def clean_collisions(raw):
     df["y"] = pd.to_numeric(df["y"])
     df = df.dropna(subset=["x", "y"]).copy()
 
+    
     # 5. Convert Seattle's original x and y to longitude and latitude.
     converter = Transformer.from_crs("EPSG:2926", "EPSG:4326", always_xy=True)
     longitude, latitude = converter.transform(
