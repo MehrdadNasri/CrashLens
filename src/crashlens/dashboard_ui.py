@@ -17,11 +17,11 @@ data_filter
     user filter inputs
 """
 
-import streamlit as st
-import pandas as pd
 import warnings
 
-import calendar
+import pandas as pd
+import streamlit as st
+
 from crashlens import analyzing_routes as ar
 from crashlens import visualizing_route_stats as vr
 
@@ -241,11 +241,10 @@ def route_overview(routes_df, incidents_df, route_colors):
 
     columns = st.columns(len(summary))
     for col, (_, route) in zip(columns, summary.iterrows()):
-        with col:
-            with st.container(border=True):
-                st.subheader(f"Route {route['route_id']}")
-                st.metric("Distance", f"{route['distance_mi']:.2f} mi")
-                st.metric("Estimated travel time", f"{route['duration_min']} min")
+        with col, st.container(border=True):
+            st.subheader(f"Route {route['route_id']}")
+            st.metric("Distance", f"{route['distance_mi']:.2f} mi")
+            st.metric("Estimated travel time", f"{route['duration_min']} min")
 
                 # st.metric("Historical collisions", f"{route['collision_count']:,}")
                 # st.metric("Collisions per mile", f"{route['collisions_per_distance_m']:.2f}")

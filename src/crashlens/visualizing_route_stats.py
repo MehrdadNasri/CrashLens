@@ -1,8 +1,8 @@
+import calendar
 
-import numpy as np
 import pandas as pd
 import plotly.express as px
-import calendar
+
 
 def get_route_colors(routes_df):
     """TODO"""
@@ -17,7 +17,7 @@ def format_figure(fig):
     fig.update_layout(
         height=400,
         legend_title_text="Route",
-        legend = dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+        legend = {'orientation': "h", 'yanchor': "bottom", 'y': 1.02, 'xanchor': "right", 'x': 1})
 
     fig.update_yaxes(rangemode="tozero")
     return fig
