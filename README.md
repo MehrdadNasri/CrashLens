@@ -30,12 +30,13 @@ CrashLens is a python application that was designed to visualize and analyze tra
 * In the application:
    * To view a heatmap of collisions in Seattle, navigate to the heatmap page.
       * Filter by transportation mode
-      * Zoom in/out to see areas of interest and specific collisions
+      * Zoom in/out to see areas of interest and specific collisions.
+      * When zoomed in fully, click on a dot to see all the incidents recorded at that site. 
    * To compare routes and analyze route statistics, navigate to the dashboard page.
       * Click on the map twice to select an origin and destination for a route. Press "compare routes." It will automatically create 3 hypothetical routes.
       * To view statistics along those 3 routes, press "Statistics Overview" at the top of the page.
          * Filter by mode of transportation, crash severity, day of week, or time of day.
-         * Scroll to see analyses that compare the three routes.
+         * Scroll to view analyses that compare the three routes.
 
 ### Contributions
 | Team Member| Contributions |
