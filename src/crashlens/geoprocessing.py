@@ -1,3 +1,9 @@
+"""Geospatial processing for collision data and alternative routes.
+Functions implemented for transportation mode filtering, OpenRouteService route requests, 
+and spatial joins between collision locations and route geometries
+"""
+
+import pandas as pd
 import geopandas as gpd
 import openrouteservice
 import pandas as pd
@@ -16,29 +22,58 @@ MODE_COLUMNS = {
 }
 
 def request_routes(origin, destination, mode, api_key):
-    """Gets alternative routes from OpenRouteService.
-    Origin and destination are (longitude, latitude) tuples"""
+    """API request for alternative routes from OpenRouteService
+
+    Parameters
+    ----------
+    origin, destination : tuple of float
+        Start and end coordinates in (longitude, latitude) order.
+    mode : str
+        Transportation mode: "walking", "cycling", or "driving".
+    api_key : str
+        OpenRouteService API key.
     
+    Returns
+    -------
+    dict
+        GeoJSON response with route geometries, distance and estimated travel time. 
+        Requests up to three routes, with distance in meters.
+    """
+
     if mode not in ORS_ROUTING_PROFILES:
         raise ValueError(f"Unknown routing mode: {mode}")
     
     # set API request to timeout if takes too long
     client = openrouteservice.Client(key=api_key, timeout=30, retry_over_query_limit=False)
-    return client.directions(
-        coordinates=[origin, destination],
-        profile=ORS_ROUTING_PROFILES[mode],
-        format="geojson",
-        units="m",                  # meters
-        instructions=False,         # wont be using navigation instructions for now
-        alternative_routes={
-            "target_count": 3,      # how many alternative routes we want
-            "share_factor": 0.8,    # how much the alternatives overlap
-            "weight_factor": 1.5    # how much worse alternatives can be than best route
-        }
-    )
+    return client.directions(coordinates=[origin, destination],
+                             profile=ORS_ROUTING_PROFILES[mode],
+                             format="geojson",
+                             units="m",                  # meters
+                             instructions=False,         # wont be using navigation instructions for now
+                             alternative_routes={
+                                "target_count": 3,      # how many alternative routes we want
+                                "share_factor": 0.8,    # how much the alternatives overlap
+                                "weight_factor": 1.5    # how much worse alternatives can be than best route
+                                })
 
 def get_routes(origin, destination, mode, api_key):
-    """Converts ORS GeoJSON response into GeoDataFrame"""
+    """Converts ORS GeoJSON response into GeoDataFrame
+
+        Parameters
+        ----------
+        origin, destination : tuple of float
+            Start and end coordinates in (longitude, latitude) order.
+        mode : str
+            Transportation mode: "walking", "cycling", or "driving".
+        api_key : str
+            OpenRouteService API key
+
+        Returns
+        -------
+        geopandas.GeoDataFrame
+            One row per route, with columns route_id, mode,
+            distance_m, duration_s, and geometry in EPSG:4326
+        """
 
     response = request_routes(origin, destination, mode, api_key)
     # building the gdf structure
@@ -60,10 +95,24 @@ def get_routes(origin, destination, mode, api_key):
 
 
 def join_routes_to_crashes(df, routes_gdf, buffer_m=25):
-    """Joins crash data with routes using a spatial buffer.
-    Returns the original crash data plus route_id. An incident 
-    can be in multiple rows if it belongs to more than one route
+    """Spatial join of crash data with routes using spatial buffer
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Crash data containing latitude and longitude columns
+    routes_gdf : geopandas.GeoDataFrame
+        Routes with route_id and geometry columns
+    buffer_m : float, default=25
+        Distance in meters used to build a buffer around the line of each route
+
+    Returns
+    -------
+    pandas.DataFrame
+        Matches crash data with a route_id column. A collision can
+        have multiple rows now if it intersects with mutliple routes
     """
+
     if buffer_m <= 0:
         raise ValueError("Buffer distance must be positive")
 
@@ -91,7 +140,22 @@ def join_routes_to_crashes(df, routes_gdf, buffer_m=25):
 
 
 def filter_collisions(df, mode="all"):
-    """Filters collisions by transportation mode"""
+    """Filters collisions by transportation mode
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Collision records containing columns PEDCOUNT,
+        PEDCYLCOUNT, and VEHCOUNT
+    mode : str, default="all"
+        "walking", "cycling", "driving", or "all"
+
+    Returns
+    -------
+    pandas.DataFrame
+        Copy of the filtered collision data
+    """
+
     if mode == "all":
         return df.copy()
     if mode not in MODE_COLUMNS:

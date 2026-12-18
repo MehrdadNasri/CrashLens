@@ -5,6 +5,7 @@ from crashlens.crash_popups import prepare_popup_data
 from crashlens.geovisualization import create_collision_heatmap
 
 st.set_page_config(page_title="CrashLens", layout="wide")
+# got this suggestion by AI for the formating we wanted
 st.markdown(
     """
     <style>

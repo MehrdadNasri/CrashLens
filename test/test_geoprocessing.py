@@ -1,6 +1,9 @@
 import pytest
 import pandas as pd
+import geopandas as gpd
+from shapely.geometry import LineString
 from crashlens.geoprocessing import filter_collisions
+from crashlens.geoprocessing import join_routes_to_crashes
 
 # just checking if the function runs
 def test_filter_collisions_smoke():
@@ -48,3 +51,22 @@ def test_filter_collisions_pattern():
         result = filter_collisions(df, "walking")
         assert len(result) == 2 * n
         assert result["PEDCOUNT"].tolist() == [1, 2] * n
+
+def test_join_routes_to_crashes():
+    '''One shot test of joining GeoDataframe line to crash dataframe
+    Two colisions and one line, should get only one route id in the intersection'''
+    df = pd.DataFrame({
+        "latitude": [47.61, 47.65],
+        "longitude": [-122.33, -122.35]
+    })
+
+    routes = gpd.GeoDataFrame(
+        {"route_id": [1]},
+        geometry=[LineString([(-122.33, 47.61), (-122.32, 47.61)])],
+        crs="EPSG:4326"
+    )
+
+    result = join_routes_to_crashes(df, routes)
+
+    assert len(result) == 1
+    assert result["route_id"].tolist() == [1]

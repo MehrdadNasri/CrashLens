@@ -18,8 +18,33 @@ CrashLens is a python application that was designed to visualize and analyze tra
       * streamlit run streamlit_app.py
     * This will open an application in your browser that allows you to interact with the visualizations and analyses. 
 
+```bash
+git clone https://github.com/MehrdadNasri/CrashLens.git
+cd CrashLens
+
+conda env create -f environment.yaml
+conda activate crashlens
+
+pip install -e .
+```
+
+#### API Key Configuration
+
+Running CrashLens locally requires two API keys:
+
+- [OpenRouteService](https://account.heigit.org/): Used to generate alternative routes.
+- [CARTO Basemaps](https://carto.com/basemaps/apikey/): Used to display the basemap.
+
+Create a file named `secrets.toml` inside a `.streamlit/` directory in root and add your API keys as follows:
+```toml
+ORS_API_KEY = "your-ors-api-key"
+CARTO_API_KEY = "your-carto-api-key"
+```
+
+The secrets file is excluded from version control through
+`.gitignore` and should not be committed to GitHub.
+
 ### Data used / Sources
-@ Merhdad & @ Nick & @ Miguel
 * **Traffic collision data from the Seattle Department of Transportation (SDOT):**
    * Collision records obtained from the [City of Seattle Open Data Portal](https://www.arcgis.com/home/item.html?id=5b98ff2b96b34af5b1e774cd9ec1f202), covering October 2003–October 2026.
    * The original dataset contains 263,077 collision records, of which 254,667 remained after removing records with missing geographic coordinates.
@@ -30,6 +55,11 @@ CrashLens is a python application that was designed to visualize and analyze tra
 * OpenMeteo gridded weather model data:
    * Crashes pre-2018: era5_seamless model -- 0.1 degree grid spacing (coarse)
    * Crashes 2018-present: gfs_hrrr model -- ~0.03 degree grid spacing (higher resolution)
+* [OpenRouteService](https://openrouteservice.org/):
+  - Generates alternative routes based on selected endpoints and transportation mode.
+  - Provides route geometries, distances, and estimated travel times in GeoJSON format.
+* [CARTO](https://carto.com/) and [OpenStreetMap](https://www.openstreetmap.org/):
+  - Provide the base map tiles and geographic data for the interactive map
 
 ### Example usage
 * After installing, run:
@@ -52,7 +82,7 @@ CrashLens is a python application that was designed to visualize and analyze tra
 | Ellington Chen | Designed user-interactive data filtering interface and worked on general streamlit interface. Responsible for modules test_dashboard_ui.py, "User interactive data filter settings" section in dashboard_ui.py, and display components and filter_interface in dashboard.py | 
 | Mehrdad Nasri | Proposed the initial project idea and contributed to the project design. Collected and preprocessed the crash data, performed data quality checks, and converted coordinates for spatial analysis and visualization. Also worked on the interactive crash popups on the heatmap. Responsible for data.py and test_data.py, with contributions to crash_popups.py and geovisualization.py. |
 | Toireasa-Marie O'Rourke | Created functions that analyze and visualize route statistics along routes, and integrated these functions into streamlit. Responsible for the following modules: analyzing_routes.py, visualizing_route_stats.py, as well as the visualization functions in dashboard_ui.py. | 
-| Miguel Antonio Velez | .. | 
+| Miguel Antonio Velez | Implemented geospatial processing and map visualizations. Responsible for geoprocessing.py, geovisualization.py, route_ui.py with contributions to the heatmap page and dashboard page. | 
 
 ### Generative AI Usage
 * Weather data: used to debug/optimize code for downloading from the OpenMeteo API

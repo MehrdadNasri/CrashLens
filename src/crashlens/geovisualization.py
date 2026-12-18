@@ -1,7 +1,10 @@
+"""Builds interactive Folium map for CrashLens. Creates CARTO
+base maps, crash heatmap layer, zoom dependent incident
+details, and map layer for endpoints and alternative routes
+"""
+
 import os
 import folium
-import pandas as pd
-from pathlib import Path
 from folium import MacroElement
 from folium.plugins import HeatMap
 from folium.template import Template
@@ -19,7 +22,21 @@ HEATMAP_GRADIENT = {
 }
 
 def create_base_map(tiles="CartoDB positron", zoom=12):
-    """Creates base layer using CARTO map"""
+    """Creates a CARTO base map centered on Seattle
+
+    Parameters
+    ----------
+    tiles : str, default="CartoDB positron"
+        Basemap style: "CartoDB positron" or "CartoDB dark_matter"
+    zoom : int, default=12
+        Initial map zoom level
+
+    Returns
+    -------
+    folium.Map
+        Map centered on Seattle with CARTO tiles and zoom and scale controls
+    """
+
     api_key = os.environ["CARTO_API_KEY"]
     styles = {"CartoDB positron": "light_all", "CartoDB dark_matter": "dark_all",}
     style = styles[tiles]
@@ -35,7 +52,26 @@ def create_base_map(tiles="CartoDB positron", zoom=12):
                       zoom_control=True)
 
 def add_collision_heatmap(m, df, radius=12, blur=16):
-    """Adds a collision density heatmap layer to the base"""
+    """Adds a collision density heatmap layer to a Folium map
+
+    Parameters
+    ----------
+    m : folium.Map
+        Map that heatmap gets added to
+    df : pandas.DataFrame
+        Collision data with latitude and longitude columns in decimal degrees
+    radius : int, default=12
+        Heatmap point radius in pixels
+    blur : int, default=16
+        Heatmap blur radius in pixels
+
+    Returns
+    -------
+    folium.plugins.HeatMap
+        Heatmap layer attached to m, with weights equal to the number of
+        indicents at each unique coordinate pair
+    """
+
     locations = (df.groupby(["latitude", "longitude"]).size().reset_index(name="count"))
     heat_data = locations[["latitude", "longitude", "count"]].values.tolist()
     layer = HeatMap(heat_data,
@@ -50,7 +86,30 @@ def add_collision_heatmap(m, df, radius=12, blur=16):
     return layer
 
 def add_collision_details(m, df, heatmap, detail_zoom=16,popup_data=None):
-    """Displays clickable crash locations starting at zoom level defined by detail_zoom param"""
+    """Displays clickable crash locations starting at zoom level defined by detail_zoom param
+
+    Parameters
+    ----------
+    m : folium.Map
+        Map that details get added to
+    df : pandas.DataFrame
+        Collision data. When popup_data is None, needs to have the columns
+        required by prepare_popup_data
+    heatmap : folium.plugins.HeatMap
+        heatmap layer displayed below the detail zoom threshold
+    detail_zoom : int, default=16
+        Zoom level for displaying individual collision points
+    popup_data : dict or None, default=None
+        Labels and grouped location records. If None, data
+        created from df using prepare_popup_data
+
+    Returns
+    -------
+    folium.MacroElement
+        Attached layer containing JavaScript that switches between the
+        heatmap and clickable points
+    """
+
 
     layer = MacroElement()
 
@@ -343,6 +402,24 @@ def create_route_layers(origin=None, destination=None, routes=None, route_colors
     Origin and destination are (latitude, longitude) tuples
     Routes is a GeoDataFrame in EPSG:4326
     """
+
+    """Create a folium feature group for endpoint markers and routes
+
+    Parameters
+    ----------
+    origin, destination : tuple of float or None, default=None
+        Selected endpoints as (latitude, longitude)
+    routes : geopandas.GeoDataFrame or None, default=None
+        Alternative routes with route_id and LineString geometry columns in EPSG:4326
+    route_colors : dict or None, default=None
+        Mapping from string route IDs to line colors
+
+    Returns
+    -------
+    folium.FeatureGroup
+        Group of endpoints and colored route polylines
+    """
+
     layer = folium.FeatureGroup(name="Routes")
     
     # Add endpoint markers
