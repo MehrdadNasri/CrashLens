@@ -16,27 +16,25 @@ filter_interface
     dictionary for all the user inputs with the interactive features
 """
 
+
 import streamlit as st
 from streamlit_adjustable_columns import adjustable_columns
-from pathlib import Path
 
+from crashlens import visualizing_route_stats as vr
+from crashlens.dashboard_ui import (
+    data_filter,
+    day_of_week_row,
+    road_user_row,
+    route_overview,
+    severity_interface,
+    severity_row,
+    temporal_interface,
+    time_row,
+    weather_interface,
+)
 from crashlens.data import load_collisions
-from crashlens.route_ui import route_map_interface
-
-from crashlens.dashboard_ui import data_filter
-from crashlens.dashboard_ui import road_user_row
-from crashlens.dashboard_ui import severity_row
-from crashlens.dashboard_ui import time_row
-from crashlens.dashboard_ui import day_of_week_row
-
-from crashlens.dashboard_ui import route_overview
-from crashlens.dashboard_ui import temporal_interface
-from crashlens.dashboard_ui import severity_interface
-from crashlens.dashboard_ui import weather_interface
-
-from crashlens import analyzing_routes as ar
-from crashlens import visualizing_route_stats as vr 
 from crashlens.geoprocessing import join_routes_to_crashes
+from crashlens.route_ui import route_map_interface
 
 # Load data
 df = load_collisions()

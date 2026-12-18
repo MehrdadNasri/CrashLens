@@ -6,6 +6,7 @@ and spatial joins between collision locations and route geometries
 import pandas as pd
 import geopandas as gpd
 import openrouteservice
+import pandas as pd
 from shapely.geometry import shape
 
 ORS_ROUTING_PROFILES = {
