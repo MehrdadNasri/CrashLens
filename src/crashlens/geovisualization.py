@@ -184,33 +184,188 @@ def add_collision_details(m, df, heatmap, detail_zoom=16,popup_data=None):
 
                 marker.bindPopup(function () {
 
+                    // Create the main popup container
                     const content = document.createElement("div");
 
-                    const heading = document.createElement("strong");
-                    heading.textContent =
-                        records.length + " recorded collision(s)";
+                    content.style.width = "280px";
+                    content.style.fontFamily = "Arial";
+                    content.style.fontSize = "13px";
+                    content.style.color = "#333333";
 
-                    content.appendChild(heading);
+                    // Keep the buttons in place while the crash details change.
+                    content.style.display = "flex";
+                    content.style.flexDirection = "column";
+                    const multiple = records.length > 1;
+                    const totals = locations[index].slice(3);
+                    const hasSummary = totals.length === 5;
+                    content.style.maxHeight = multiple ? "min(300px, 65vh)" : "min(220px, 65vh)";
 
-                    const list = document.createElement("ul");
+                    if (multiple) {
+                        content.style.height = hasSummary ? "min(300px, 65vh)" : "min(270px, 65vh)";
 
-                    records.forEach(record => {
-                        const item = document.createElement("li");
+                        // Build the location summary once. Only the individual crash changes pages.
+                        const summary = document.createElement("div");
+                        summary.style.cssText = "flex-shrink:0; border-bottom:1px solid #ddd; padding-bottom:10px; margin-bottom:10px;";
 
-                        item.textContent = record.map(
-                            (value, i) => labels[i] + ": " + value
-                        ).join(" | ");
+                        const heading = document.createElement("strong");
+                        heading.textContent = records.length + " crashes at this location";
+                        heading.style.color = "#243B55";
+                        summary.appendChild(heading);
 
-                        list.appendChild(item);
-                    });
+                        const stats = document.createElement("div");
+                        stats.style.cssText = "display:flex; justify-content:space-around; margin:9px 0 4px; text-align:center;";
 
-                    content.appendChild(list);
+                        function addStat(label, value) {
+                            const item = document.createElement("div");
+                            const number = document.createElement("strong");
+                            number.style.cssText = "display:block; font-size:18px; color:#243B55;";
+                            number.textContent = value;
+                            const caption = document.createElement("span");
+                            caption.style.cssText = "font-size:12px; color:#555;";
+                            caption.textContent = label;
+                            item.append(number, caption);
+                            stats.appendChild(item);
+                        }
 
+                        if (hasSummary) {
+                            const [injuries, serious, fatalities, pedestrians, cyclists] = totals;
+                            addStat("Injuries", injuries);
+                            addStat("Serious injuries", serious);
+                            addStat("Fatalities", fatalities);
+                            summary.appendChild(stats);
+
+                            const involvement = document.createElement("div");
+                            involvement.style.cssText = "font-size:12px; text-align:center; margin-top:8px;";
+                            involvement.textContent = pedestrians + " pedestrian-involved | " + cyclists + " cyclist-involved";
+                            summary.appendChild(involvement);
+                        } else {
+                            // Older five-field records contain only these two outcome counts.
+                            function total(field) {
+                                if (records.some(row => !Number.isFinite(row[field]))) return "Unknown";
+                                return records.reduce((sum, row) => sum + row[field], 0);
+                            }
+                            addStat("Injuries", total(3));
+                            addStat("Fatalities", total(4));
+                            summary.appendChild(stats);
+                        }
+
+                        content.appendChild(summary);
+                    }
+
+                    const details = document.createElement("div");
+                    details.style.minHeight = "0";
+                    details.style.flex = "1 1 auto";
+                    details.style.overflowY = "auto";
+                    details.style.overscrollBehavior = "contain";
+                    details.style.paddingRight = "5px";
+                    content.appendChild(details);
+
+                    let current = 0;
+                    const previous = document.createElement("button");
+                    const next = document.createElement("button");
+                    const page = document.createElement("span");
+
+                    if (records.length > 1) {
+                        const navigation = document.createElement("div");
+                        navigation.style.display = "flex";
+                        navigation.style.justifyContent = "space-between";
+                        navigation.style.alignItems = "center";
+                        navigation.style.flexShrink = "0";
+                        navigation.style.paddingTop = "10px";
+                        navigation.style.borderTop = "1px solid #dddddd";
+
+                        previous.type = "button";
+                        next.type = "button";
+                        previous.textContent = "Previous";
+                        next.textContent = "Next";
+                        page.setAttribute("aria-live", "polite");
+
+                        previous.onclick = function () {
+                            current--;
+                            showCrash();
+                        };
+
+                        next.onclick = function () {
+                            current++;
+                            showCrash();
+                        };
+
+                        navigation.append(previous, page, next);
+                        content.appendChild(navigation);
+                    }
+
+                    function showCrash() {
+                        details.replaceChildren();
+                        details.scrollTop = 0;
+                        page.textContent = (current + 1) + " of " + records.length;
+                        previous.disabled = current === 0;
+                        next.disabled = current === records.length - 1;
+
+                        const record = records[current];
+
+                        if (!multiple) {
+                            const count = document.createElement("div");
+                            count.textContent = "1 recorded crash at this location";
+                            count.style.color = "#666666";
+                            count.style.marginBottom = "10px";
+                            details.appendChild(count);
+                        }
+
+                        const title = document.createElement("div");
+                        title.textContent = record[0] === "Unknown" ? "Crash type unavailable" : record[0];
+                        title.style.fontSize = "16px";
+                        title.style.fontWeight = "bold";
+                        title.style.color = "#243B55";
+                        details.appendChild(title);
+
+                        const date = document.createElement("div");
+                        date.textContent = record[1] === "Unknown" ? "Date unavailable" : record[1];
+                        date.style.color = "#666666";
+                        date.style.margin = "4px 0 10px";
+                        details.appendChild(date);
+
+                        if (multiple) {
+                            const outcome = document.createElement("div");
+                            const injuries = record[3] + (record[3] === 1 ? " injury" : " injuries");
+                            const fatalities = record[4] + (record[4] === 1 ? " fatality" : " fatalities");
+                            outcome.textContent = record[2] + " | " + injuries + " | " + fatalities;
+                            outcome.style.fontSize = "12px";
+                            details.appendChild(outcome);
+                            return;
+                        }
+
+                        // Use the remaining popup fields for the table.
+                        const table = document.createElement("table");
+                        table.style.width = "100%";
+                        table.style.borderCollapse = "collapse";
+
+                        for (let i = 2; i < record.length; i++) {
+                            const row = table.insertRow();
+                            const label = row.insertCell(0);
+                            const value = row.insertCell(1);
+
+                            label.textContent = labels[i];
+                            value.textContent = record[i];
+                            label.style.padding = "5px 0";
+                            value.style.padding = "5px 0";
+                            value.style.textAlign = "right";
+                            value.style.fontWeight = "bold";
+                            row.style.borderBottom = "1px solid #eeeeee";
+
+                            if (labels[i] === "Severity") {
+                                if (record[i] === "Fatal") value.style.color = "#B22222";
+                                if (record[i] === "Serious injury") value.style.color = "#C45100";
+                            }
+                        }
+
+                        details.appendChild(table);
+                    }
+
+                    showCrash();
                     return content;
-
                 }, {
-                    maxWidth: 350,
-                    maxHeight: 240
+                    maxWidth: 320,
+                    maxHeight: 420
                 });
 
                 marker.addTo(points);
