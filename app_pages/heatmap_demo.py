@@ -20,7 +20,7 @@ st.markdown(
 
 @st.cache_data(ttl=86400)
 def get_data():
-    return load_collisions()
+    return load_collisions(add_weather=False)
 
 @st.cache_data(ttl=86400, max_entries=4)
 def get_map_html(mode):
