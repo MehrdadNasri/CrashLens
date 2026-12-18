@@ -1,6 +1,6 @@
  # CrashLens
 ### Visualizing Traffic Crashes to Improve Public Safety Awareness.
-CrashLens is a python application that was designed to visualize and analyze traffic collision data in Seattle, Washington. The package connects records of traffic collision data with geospatial and weather data to help users explore patterns associated with collisions, identify safer alternative routes, and improve public safety awareness. In addition, it is integrated with streamlit to provide a web-based platform for users to explore visualizations and analyses. You can access the website here: [[insert link]](https://crashlens-tmfxscvzm2zj3mai6jhsi2.streamlit.app/dashboard). 
+CrashLens is a python application that was designed to visualize and analyze traffic collision data in Seattle, Washington. The package connects records of traffic collision data with geospatial and weather data to help users explore patterns associated with collisions, identify safer alternative routes, and improve public safety awareness. In addition, it is integrated with streamlit to provide a web-based platform for users to explore visualizations and analyses. You can access the website here: [CrashLens](https://crashlens-tmfxscvzm2zj3mai6jhsi2.streamlit.app/dashboard). 
 
 ### Intended Audience
 * Seattle residents
