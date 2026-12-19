@@ -225,14 +225,50 @@ def data_filter(df, filter_states):
 # Visualization functions 
 
 def display_specified_figure(fig, key):
-    """TODO"""
+    """
+    Displays a specified Plotly figure on the Streamlit dashboard page or a
+    message if no collision data is available.
+
+    Parameters
+    ----------
+    fig : plotly.graph_objects.Figure or None
+        A figure you want to display in the dashboard. If None, a message will show instead. 
+    key : str
+        The unique identifier used for the Streamlit graph.
+
+    Returns
+    -------
+    fig : plotly.graph_objects.Figure or None
+    None if no data is available. Otherwise returns fiugre. 
+    """
     if fig is None:
         st.info("No collision data available.")
     else:
         st.plotly_chart(fig, use_container_width=True, key=key)
 
 def route_overview(routes_df, incidents_df, route_colors):
-    """TODO"""
+    """
+    This function creates a section on the dashboard that 
+    summarizes and compares route statistics.
+
+    It displays the distance and estimated travel time for each route,
+    along with figures that compare the total historical collisions and 
+    the normalized collisions per mile.
+
+    Parameters
+    ----------
+    routes_df : pandas.DataFrame
+        A dataframe that has route identifiers, distances in miles,
+        and estimated travel times in minutes.
+    incidents_df : pandas.DataFrame
+        A dataframe that has the collision records along each route.
+    route_colors : dict
+        A dictionary that maps route identifiers to their assigned colors.
+
+    Returns
+    -------
+    Summary cards for each route and summary figures on streamlit. 
+    """
     summary = ar.compare_routes(routes_df, incidents_df)
     st.header("Route Overview")
     if summary.empty:
@@ -258,7 +294,27 @@ def route_overview(routes_df, incidents_df, route_colors):
 
 
 def severity_interface(routes_df, incidents_df, route_colors):
-    """TODO"""
+    """
+    Creates a section on the dashboard that compares the number of collisions by 
+    severity and number of casualties across the selected routes.
+
+    It will display figures that compare collision severity, injuries, serious
+    injuries, and fatalities.
+
+    Parameters
+    ----------
+    routes_df : pandas.DataFrame
+        A dataframe that has route identifiers, distances in miles,
+        and estimated travel times in minutes.
+    incidents_df : pandas.DataFrame
+        A dataframe that has the collision records along each route.
+    route_colors : dict
+        A dictionary that maps route identifiers to their assigned colors.
+
+    Returns
+    -------
+    Figures with comparisons across levels of severity. 
+    """
 
     st.subheader("Collision Severity and Casualties")
     severity = ar.compare_severity(routes_df, incidents_df)
@@ -280,7 +336,27 @@ def severity_interface(routes_df, incidents_df, route_colors):
 
 
 def temporal_interface(routes_df, incidents_df, route_colors):
-    """TODO"""
+    """
+    Creates a section on the dashbaord that comapres collision trends 
+    across different temporal metrics for each selected routes.
+
+    It will show figures that comapre collision counts by year,
+    month, season, and day of the week.
+
+    Parameters
+    ----------
+    routes_df : pandas.DataFrame
+        A dataframe that has route identifiers, distances in miles,
+        and estimated travel times in minutes.
+    incidents_df : pandas.DataFrame
+        A dataframe that has the collision records along each route.
+    route_colors : dict
+        A dictionary that maps route identifiers to their assigned colors.
+
+    Returns
+    -------
+    Figures with temporal comparisons. 
+    """
 
     st.subheader("Temporal Collision Trends")
 
